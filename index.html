@@ -10,7 +10,8 @@
       --bg-dark: #070b14;
       --card-bg: #0e1628;
       --cyan: #00f2fe;
-      --mint: #4facfe;
+      --mint: #2bf0a8;
+      --blue: #4facfe;
       --purple: #b026ff;
       --text-main: #f0f6fc;
       --text-muted: #8b9bb4;
@@ -27,11 +28,32 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg-dark);
       background-image:
-        radial-gradient(circle at 15% 15%, rgba(0, 242, 254, 0.12), transparent 35%),
-        radial-gradient(circle at 85% 20%, rgba(176, 38, 255, 0.14), transparent 35%);
+        radial-gradient(circle at 15% 15%, rgba(0, 242, 254, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(176, 38, 255, 0.16), transparent 38%);
       color: var(--text-main);
       min-height: 100vh;
-      padding: 16px 14px 96px;
+      padding: 14px 14px 104px;
+    }
+
+    /* Універсальний 3D-ефект натискання */
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      position: relative;
+      user-select: none;
+    }
+    .btn-3d:active {
+      transform: translateY(3px) !important;
+      filter: brightness(1.08);
+    }
+
+    /* Іконка Telegram Star */
+    .tg-star {
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      vertical-align: -2px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 3px rgba(255, 196, 0, 0.45));
     }
 
     /* Шапка */
@@ -39,25 +61,55 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .logo-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
 
     .logo {
       font-size: 20px;
-      font-weight: 800;
+      font-weight: 900;
       letter-spacing: 0.8px;
       background: linear-gradient(90deg, #00f2fe, #b026ff);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+
+    .stats-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #a9c6e8;
+      background: rgba(14, 22, 40, 0.9);
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      padding: 2px 8px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .stats-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2bf0a8;
+      box-shadow: 0 0 6px #2bf0a8;
     }
 
     .lang-switch {
       display: flex;
-      gap: 6px;
+      gap: 4px;
       background: rgba(255, 255, 255, 0.06);
       padding: 4px;
-      border-radius: 20px;
-      border: 1px solid rgba(0, 242, 254, 0.2);
+      border-radius: 18px;
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
     }
 
     .lang-btn {
@@ -65,45 +117,94 @@
       background: transparent;
       color: var(--text-muted);
       font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
+      font-weight: 800;
+      padding: 5px 11px;
       border-radius: 14px;
       cursor: pointer;
     }
 
     .lang-btn.active {
-      background: linear-gradient(135deg, var(--cyan), var(--mint));
-      color: #05101c;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #04131a;
+      box-shadow: 0 3px 0 #0a6e8c, 0 0 10px rgba(0, 242, 254, 0.35);
+    }
+    .lang-btn.active:active {
+      box-shadow: 0 0 0 #0a6e8c;
     }
 
-    /* Категорії / Фільтри */
+    /* Рядок категорій */
+    .chips-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
     .chips {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 14px;
+      padding: 2px 2px 8px;
       scrollbar-width: none;
+      flex: 1;
     }
     .chips::-webkit-scrollbar { display: none; }
 
     .chip {
       white-space: nowrap;
-      padding: 7px 14px;
-      border-radius: 18px;
+      padding: 8px 14px;
+      border-radius: 14px;
       font-size: 13px;
-      font-weight: 600;
-      background: rgba(14, 22, 40, 0.85);
-      border: 1px solid rgba(0, 242, 254, 0.25);
+      font-weight: 700;
+      background: linear-gradient(180deg, #16233f, #0d162a);
+      border: 1px solid rgba(0, 242, 254, 0.28);
       color: var(--text-main);
       cursor: pointer;
-      transition: 0.2s;
+      box-shadow: 0 4px 0 #060b14, 0 6px 12px rgba(0, 0, 0, 0.35);
+    }
+    .chip:active {
+      box-shadow: 0 1px 0 #060b14;
     }
 
     .chip.active {
-      background: linear-gradient(135deg, rgba(0, 242, 254, 0.22), rgba(176, 38, 255, 0.25));
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.28), rgba(176, 38, 255, 0.32));
       border-color: var(--cyan);
-      box-shadow: 0 0 12px rgba(0, 242, 254, 0.25);
+      box-shadow: 0 4px 0 #0a4d66, 0 0 14px rgba(0, 242, 254, 0.32);
+    }
+    .chip.active:active {
+      box-shadow: 0 1px 0 #0a4d66;
+    }
+
+    .chip-add {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      margin-bottom: 6px;
+      border-radius: 12px;
+      border: 1px dashed rgba(0, 242, 254, 0.7);
+      background: linear-gradient(180deg, #132542, #0b162a);
+      color: var(--cyan);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #060d1a;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .chip-add.visible {
+      display: inline-flex;
+    }
+
+    /* Заголовок секції */
+    .section-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     /* Сітка карток */
@@ -114,11 +215,11 @@
     }
 
     .card {
-      background: var(--card-bg);
+      background: linear-gradient(180deg, #111c33, #0b1222);
       border-radius: 16px;
       overflow: hidden;
-      border: 1px solid rgba(0, 242, 254, 0.22);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
       display: flex;
       flex-direction: column;
     }
@@ -143,11 +244,11 @@
       position: absolute;
       top: 8px;
       left: 8px;
-      font-size: 11px;
-      font-weight: 800;
+      font-size: 10px;
+      font-weight: 900;
       padding: 4px 8px;
       border-radius: 10px;
-      background: rgba(7, 11, 20, 0.8);
+      background: rgba(7, 11, 20, 0.85);
       border: 1px solid var(--cyan);
       color: var(--cyan);
       backdrop-filter: blur(4px);
@@ -156,6 +257,11 @@
     .badge.live {
       border-color: var(--purple);
       color: #e4a8ff;
+    }
+
+    .badge.custom {
+      border-color: #ffca28;
+      color: #ffe082;
     }
 
     .card-body {
@@ -167,7 +273,7 @@
 
     .card-title {
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -183,11 +289,15 @@
       padding: 8px 6px;
       border-radius: 10px;
       border: 1px solid rgba(0, 242, 254, 0.45);
-      background: transparent;
+      background: linear-gradient(180deg, #15233e, #0d1628);
       color: var(--text-main);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 3px 0 #060b14;
+    }
+    .btn-view:active {
+      box-shadow: 0 0 0 #060b14;
     }
 
     .btn-buy {
@@ -195,89 +305,187 @@
       padding: 8px 6px;
       border-radius: 10px;
       border: none;
-      background: linear-gradient(135deg, #00f2fe, #2bf0a8);
+      background: linear-gradient(180deg, #25f7ff, #00c4d4);
       color: #04131a;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 3px 0 #007785, 0 0 10px rgba(0, 242, 254, 0.3);
+    }
+    .btn-buy:active {
+      box-shadow: 0 0 0 #007785;
     }
 
-    /* Нижня панель (3 головні кнопки) */
+    .card-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .card-stats strong {
+      color: #2bf0a8;
+      font-weight: 800;
+    }
+
+    /* Плаваюча кнопка адміна (+) */
+    .fab-add {
+      position: fixed;
+      right: 16px;
+      bottom: 86px;
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(135deg, var(--purple), #7b2cbf);
+      color: #fff;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #481270, 0 10px 20px rgba(176, 38, 255, 0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+    .fab-add.visible {
+      display: flex;
+    }
+    .fab-add:active {
+      box-shadow: 0 1px 0 #481270;
+    }
+
+    /* Нижня панель (3 окремі сторінки) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(7, 11, 20, 0.94);
+      background: rgba(7, 11, 20, 0.96);
       backdrop-filter: blur(12px);
       border-top: 1px solid rgba(0, 242, 254, 0.25);
       padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
+      z-index: 10;
     }
 
     .nav-btn {
-      border: 1px solid rgba(0, 242, 254, 0.35);
-      background: rgba(14, 22, 40, 0.95);
+      border: 1px solid rgba(0, 242, 254, 0.3);
+      background: linear-gradient(180deg, #16233f, #0c1425);
       color: var(--text-main);
-      border-radius: 12px;
-      padding: 10px 6px;
+      border-radius: 13px;
+      padding: 9px 6px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       text-align: center;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 3px;
+      box-shadow: 0 4px 0 #050912;
+    }
+    .nav-btn:active {
+      box-shadow: 0 1px 0 #050912;
     }
 
-    .nav-btn.primary {
-      background: linear-gradient(135deg, #00f2fe, #4facfe);
+    .nav-btn.active {
+      background: linear-gradient(180deg, #22f3ff, #27a5ff);
       color: #04131a;
-      border: none;
-      box-shadow: 0 0 14px rgba(0, 242, 254, 0.35);
+      border-color: #9bf7ff;
+      box-shadow: 0 4px 0 #006699, 0 0 16px rgba(0, 242, 254, 0.42);
+    }
+    .nav-btn.active:active {
+      box-shadow: 0 1px 0 #006699;
     }
 
     .nav-price {
       font-size: 11px;
-      opacity: 0.9;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      opacity: 0.95;
+    }
+
+    /* Порожній стан */
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: rgba(14, 22, 40, 0.55);
+      border: 1px dashed rgba(0, 242, 254, 0.25);
+      border-radius: 16px;
     }
   </style>
 </head>
 <body>
 
+  <!-- Шаблон Telegram Star SVG -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="tgStarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFE469" />
+        <stop offset="55%" stop-color="#FFB800" />
+        <stop offset="100%" stop-color="#FF8A00" />
+      </linearGradient>
+    </defs>
+    <symbol id="icon-tg-star" viewBox="0 0 24 24">
+      <path fill="url(#tgStarGrad)" d="M12 2.2c.6 0 1.1.3 1.4.9l2.4 4.8 5.3.8c.6.1 1.1.5 1.3 1.1.2.6 0 1.2-.4 1.6l-3.8 3.7.9 5.3c.1.6-.1 1.2-.6 1.6-.5.4-1.2.4-1.7.1L12 19.6l-4.8 2.5c-.5.3-1.2.2-1.7-.1-.5-.4-.7-1-.6-1.6l.9-5.3L2 11.4c-.4-.4-.6-1-.4-1.6.2-.6.7-1 1.3-1.1l5.3-.8 2.4-4.8c.3-.6.8-.9 1.4-.9z"/>
+    </symbol>
+  </svg>
+
   <header class="header">
-    <div class="logo">BRIGHTPHONE</div>
+    <div class="logo-wrap">
+      <div class="logo">BRIGHTPHONE</div>
+      <div class="stats-pill" title="Унікальні користувачі Mini App">
+        <span class="stats-dot"></span>
+        <span>Користувачів: <strong id="uniqueUsersCount">0</strong></span>
+      </div>
+    </div>
     <div class="lang-switch">
-      <button class="lang-btn active" onclick="setLang('uk', this)">UK</button>
-      <button class="lang-btn" onclick="setLang('en', this)">EN</button>
+      <button class="lang-btn btn-3d active" onclick="setLang('uk', this)">UK</button>
+      <button class="lang-btn btn-3d" onclick="setLang('en', this)">EN</button>
     </div>
   </header>
 
-  <nav class="chips" id="categoryChips">
-    <button class="chip active" onclick="filterItems('all', this)">Усі</button>
-    <button class="chip" onclick="filterItems('image', this)">1🌟 Зображення</button>
-    <button class="chip" onclick="filterItems('live', this)">10🌟 Живі паки</button>
-    <button class="chip" onclick="filterItems('custom', this)">3🌟 Замовлення</button>
+  <nav class="chips-row">
+    <div class="chips" id="categoryChips"></div>
+    <button class="chip-add btn-3d" id="addCatBtn" onclick="openAdminCategoryStub()" title="Додати категорію">+</button>
   </nav>
+
+  <div class="section-meta">
+    <span id="sectionTitle">Розділ: Зображення</span>
+    <span id="itemsCount">0 шт.</span>
+  </div>
 
   <main class="grid" id="cardsGrid"></main>
 
-  <footer class="bottom-nav">
-    <button class="nav-btn" onclick="quickAction('image')">
+  <button class="fab-add btn-3d" id="addCardBtn" onclick="openAdminCardStub()" title="Додати шпалеру">+</button>
+
+  <footer class="bottom-nav" id="bottomNav">
+    <button class="nav-btn btn-3d active" data-page="image" onclick="switchPage('image')">
       <span>Зображення</span>
-      <span class="nav-price">1 🌟</span>
+      <span class="nav-price">1 <svg class="tg-star"><use href="#icon-tg-star"/></svg></span>
     </button>
-    <button class="nav-btn primary" onclick="quickAction('live')">
+    <button class="nav-btn btn-3d" data-page="live" onclick="switchPage('live')">
       <span>Живі шпалери</span>
-      <span class="nav-price">10 🌟</span>
+      <span class="nav-price">10 <svg class="tg-star"><use href="#icon-tg-star"/></svg></span>
     </button>
-    <button class="nav-btn" onclick="quickAction('custom')">
+    <button class="nav-btn btn-3d" data-page="custom" onclick="switchPage('custom')">
       <span>Замовлення</span>
-      <span class="nav-price">3 🌟</span>
+      <span class="nav-price">3 <svg class="tg-star"><use href="#icon-tg-star"/></svg></span>
     </button>
   </footer>
 
@@ -288,60 +496,162 @@
       tg.expand();
     }
 
-    // Тимчасові тестові картки (потім підключимо Firebase з твого сайту)
+    // --- Налаштування адміна ---
+    const ADMIN_IDS = [6043278492];
+    const currentUserId = tg?.initDataUnsafe?.user?.id || null;
+    const isAdmin = currentUserId !== null && ADMIN_IDS.includes(currentUserId);
+
+    // Показуємо адмінські кнопки "+" тільки адміну
+    if (isAdmin) {
+      document.getElementById("addCatBtn").classList.add("visible");
+      document.getElementById("addCardBtn").classList.add("visible");
+    }
+
+    // --- Лічильник унікальних ID (локальна заглушка до підключення бази) ---
+    const USERS_KEY = "bp_unique_user_ids";
+    const PURCHASES_KEY = "bp_item_purchases";
+
+    function registerUserVisit() {
+      const saved = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+      const visitorKey = currentUserId ? String(currentUserId) : "guest_local";
+      if (!saved.includes(visitorKey)) {
+        saved.push(visitorKey);
+        localStorage.setItem(USERS_KEY, JSON.stringify(saved));
+      }
+      document.getElementById("uniqueUsersCount").textContent = saved.length;
+    }
+
+    function getPurchasesMap() {
+      return JSON.parse(localStorage.getItem(PURCHASES_KEY) || "{}");
+    }
+
+    function incrementPurchase(id) {
+      const map = getPurchasesMap();
+      map[id] = (map[id] || 0) + 1;
+      localStorage.setItem(PURCHASES_KEY, JSON.stringify(map));
+      return map[id];
+    }
+
+    // --- Дані для 3 окремих сторінок та їх категорій ---
+    const PAGES = {
+      image: {
+        title: "Зображення",
+        categories: ["Неон", "Ігровий світ", "Природа", "Абстракція"]
+      },
+      live: {
+        title: "Живі шпалери",
+        categories: ["Хіти", "Кіберпанк", "Атмосфера", "Паки"]
+      },
+      custom: {
+        title: "Замовлення",
+        categories: ["Під екран", "Парні", "За описом"]
+      }
+    };
+
     const items = [
-      { id: "citadel", title: "Citadel", type: "image", price: "1 🌟", badge: "IMAGE" },
-      { id: "winter_wolf", title: "Winter Wolf", type: "live", price: "10 🌟", badge: "LIVE" },
-      { id: "game_miner", title: "Miner Hero", type: "image", price: "1 🌟", badge: "IMAGE" },
-      { id: "custom_neon", title: "Custom Art", type: "custom", price: "3 🌟", badge: "CUSTOM" }
+      // Зображення (1 зірка)
+      { id: "citadel", title: "Citadel", page: "image", category: "Неон", price: 1, badge: "IMAGE" },
+      { id: "game_miner", title: "Miner Hero", page: "image", category: "Ігровий світ", price: 1, badge: "IMAGE" },
+      { id: "forest_mist", title: "Forest Mist", page: "image", category: "Природа", price: 1, badge: "IMAGE" },
+      { id: "neon_wave", title: "Neon Wave", page: "image", category: "Абстракція", price: 1, badge: "IMAGE" },
+      // Живі шпалери (10 зірок)
+      { id: "winter_wolf", title: "Winter Wolf", page: "live", category: "Хіти", price: 10, badge: "LIVE" },
+      { id: "cyber_city", title: "Cyber City", page: "live", category: "Кіберпанк", price: 10, badge: "LIVE" },
+      { id: "rain_glass", title: "Rain Glass", page: "live", category: "Атмосфера", price: 10, badge: "LIVE" },
+      { id: "pack_galaxy", title: "Galaxy Pack", page: "live", category: "Паки", price: 10, badge: "LIVE" },
+      // Замовлення (3 зірки)
+      { id: "custom_lock", title: "Lockscreen Art", page: "custom", category: "Під екран", price: 3, badge: "CUSTOM" },
+      { id: "custom_pair", title: "Pair Set", page: "custom", category: "Парні", price: 3, badge: "CUSTOM" },
+      { id: "custom_prompt", title: "Custom Idea", page: "custom", category: "За описом", price: 3, badge: "CUSTOM" }
     ];
 
-    function renderCards(filter = "all") {
-      const grid = document.getElementById("cardsGrid");
-      const list = filter === "all" ? items : items.filter(i => i.type === filter);
+    let activePage = "image";
+    let activeCategory = PAGES.image.categories[0];
 
-      grid.innerHTML = list.map(item => `
-        <div class="card">
-          <div class="card-media">
-            <span class="badge ${item.type === 'live' ? 'live' : ''}">${item.badge}</span>
-            <span style="color:#8b9bb4; font-size:12px;">Прев'ю 9:16</span>
-          </div>
-          <div class="card-body">
-            <div class="card-title">${item.title}</div>
-            <div class="card-actions">
-              <button class="btn-view" onclick="previewItem('${item.id}')">Огляд</button>
-              <button class="btn-buy" onclick="buyItem('${item.id}', '${item.price}')">${item.price}</button>
-            </div>
-          </div>
-        </div>
+    function starSvg() {
+      return `<svg class="tg-star"><use href="#icon-tg-star"/></svg>`;
+    }
+
+    function renderChips() {
+      const container = document.getElementById("categoryChips");
+      const cats = PAGES[activePage].categories;
+      container.innerHTML = cats.map(cat => `
+        <button class="chip btn-3d ${cat === activeCategory ? "active" : ""}" onclick="selectCategory('${cat}')">
+          ${cat}
+        </button>
       `).join("");
     }
 
-    function filterItems(type, el) {
-      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-      el.classList.add("active");
-      renderCards(type);
+    function renderCards() {
+      const grid = document.getElementById("cardsGrid");
+      const purchases = getPurchasesMap();
+      const list = items.filter(i => i.page === activePage && i.category === activeCategory);
+
+      document.getElementById("sectionTitle").textContent = `${PAGES[activePage].title} • ${activeCategory}`;
+      document.getElementById("itemsCount").textContent = `${list.length} шт.`;
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty">У цій категорії поки немає шпалер.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
+        const badgeClass = item.page === "live" ? "live" : (item.page === "custom" ? "custom" : "");
+        const count = purchases[item.id] || 0;
+        return `
+          <div class="card">
+            <div class="card-media">
+              <span class="badge ${badgeClass}">${item.badge}</span>
+              <span style="color:#8b9bb4; font-size:12px;">Прев'ю 9:16</span>
+            </div>
+            <div class="card-body">
+              <div class="card-title">${item.title}</div>
+              <div class="card-actions">
+                <button class="btn-view btn-3d" onclick="previewItem('${item.id}')">Огляд</button>
+                <button class="btn-buy btn-3d" onclick="buyItem('${item.id}', ${item.price})">${item.price} ${starSvg()}</button>
+              </div>
+              <div class="card-stats">
+                <span>Покупок:</span>
+                <strong>${count}</strong>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function switchPage(pageKey) {
+      activePage = pageKey;
+      activeCategory = PAGES[pageKey].categories[0];
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.page === pageKey);
+      });
+
+      renderChips();
+      renderCards();
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderChips();
+      renderCards();
     }
 
     function previewItem(id) {
-      if (tg) {
-        tg.showAlert("Огляд картки: " + id);
-      } else {
-        alert("Огляд картки: " + id);
-      }
+      const msg = "Огляд картки: " + id;
+      if (tg) tg.showAlert(msg);
+      else alert(msg);
     }
 
     function buyItem(id, price) {
+      incrementPurchase(id);
+      renderCards();
       if (tg) {
         tg.sendData(JSON.stringify({ action: "buy", id, price }));
       } else {
-        alert(`Тест покупки: ${id} за ${price}`);
+        alert(`Тест покупки: ${id} за ${price} ⭐`);
       }
-    }
-
-    function quickAction(type) {
-      const chip = document.querySelector(`.chip[onclick*="'${type}'"]`);
-      if (chip) filterItems(type, chip);
     }
 
     function setLang(lang, el) {
@@ -349,7 +659,21 @@
       el.classList.add("active");
     }
 
-    renderCards();
+    // Заглушки конструктора для адміна
+    function openAdminCategoryStub() {
+      const msg = `Заглушка: додавання нової категорії в розділ "${PAGES[activePage].title}"`;
+      if (tg) tg.showAlert(msg);
+      else alert(msg);
+    }
+
+    function openAdminCardStub() {
+      const msg = `Заглушка: додавання нової шпалери в "${PAGES[activePage].title} / ${activeCategory}"`;
+      if (tg) tg.showAlert(msg);
+      else alert(msg);
+    }
+
+    registerUserVisit();
+    switchPage("image");
   </script>
 </body>
 </html>
