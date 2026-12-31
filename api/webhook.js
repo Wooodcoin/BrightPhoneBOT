@@ -3,13 +3,13 @@ export default async function handler(req, res) {
     return res.status(200).send("OK");
   }
 
-  const BOT_TOKEN = process.env.BOT_TOKEN;
+  const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || process.env.BOT_TOKEN;
   const FIREBASE_DB_URL = process.env.FIREBASE_DB_URL; // напр. https://xxx.firebaseio.com
   const VAULT_CHAT_ID = process.env.VAULT_CHAT_ID; // напр. -1001234567890
   const ADMIN_ID = 6043278492;
 
   if (!BOT_TOKEN) {
-    return res.status(500).json({ error: "BOT_TOKEN is missing" });
+    return res.status(500).json({ error: "TELEGRAM_BOT_TOKEN or BOT_TOKEN is missing" });
   }
 
   const update = req.body || {};
