@@ -1,12 +1,30 @@
+import admin from "firebase-admin";
+
+const ADMIN_ID = 6043278492;
+const DATABASE_URL =
+  process.env.FIREBASE_DB_URL ||
+  "https://brightphonebot-default-rtdb.europe-west1.firebasedatabase.app";
+
+if (!admin.apps.length && process.env.FIREBASE_SERVICE_ACCOUNT) {
+  const rawKey = process.env.FIREBASE_SERVICE_ACCOUNT.trim();
+  const jsonStr = rawKey.startsWith("{")
+    ? rawKey
+    : Buffer.from(rawKey, "base64").toString("utf8");
+  admin.initializeApp({
+    credential: admin.credential.cert(JSON.parse(jsonStr)),
+    databaseURL: DATABASE_URL,
+  });
+}
+
+const db = admin.apps.length ? admin.database() : null;
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(200).send("OK");
   }
 
   const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || process.env.BOT_TOKEN;
-  const FIREBASE_DB_URL = process.env.FIREBASE_DB_URL; // напр. https://xxx.firebaseio.com
-  const VAULT_CHAT_ID = process.env.VAULT_CHAT_ID; // напр. -1001234567890
-  const ADMIN_ID = 6043278492;
+  const VAULT_CHAT_ID = process.env.VAULT_CHAT_ID;
 
   if (!BOT_TOKEN) {
     return res.status(500).json({ error: "TELEGRAM_BOT_TOKEN or BOT_TOKEN is missing" });
@@ -48,44 +66,41 @@ export default async function handler(req, res) {
       }
 
       const itemId = payloadData.itemId || "unknown";
-      const categoryKey = payloadData.categoryKey || "live";
 
-      // Читаємо картку з Firebase RTDB, щоб дістати vaultFileId / vaultMessageId / title
       let item = null;
-      if (FIREBASE_DB_URL && itemId !== "unknown") {
-        const itemRes = await fetch(
-          `${FIREBASE_DB_URL}/catalog/${categoryKey}/${itemId}.json`
-        );
-        if (itemRes.ok) {
-          item = await itemRes.json();
-        }
+      if (db && itemId !== "unknown") {
+        const snap = await db.ref(`catalog/items/${itemId}`).once("value");
+        item = snap.val();
+      } else if (itemId !== "unknown") {
+        const itemRes = await fetch(`${DATABASE_URL}/catalog/items/${itemId}.json`);
+        if (itemRes.ok) item = await itemRes.json();
       }
 
-      // Зберігаємо покупку в RTDB
-      if (FIREBASE_DB_URL) {
-        const purchaseRecord = {
-          userId,
-          itemId,
-          categoryKey,
-          amountXtr: payment.total_amount,
-          chargeId: payment.telegram_payment_charge_id,
-          paidAt: Date.now(),
-        };
+      const purchaseRecord = {
+        userId,
+        itemId,
+        title: item?.title || "",
+        amountXtr: payment.total_amount,
+        chargeId: payment.telegram_payment_charge_id,
+        paidAt: Date.now(),
+      };
 
-        await fetch(`${FIREBASE_DB_URL}/purchases/${userId}/${itemId}.json`, {
+      if (db) {
+        await db.ref(`purchases/${userId}/${itemId}`).set(purchaseRecord);
+        await db.ref("stats/purchasesTotal").transaction((v) => (Number(v) || 0) + 1);
+        if (itemId !== "unknown") {
+          await db
+            .ref(`catalog/items/${itemId}/purchasesTotal`)
+            .transaction((v) => (Number(v) || 0) + 1);
+        }
+      } else {
+        await fetch(`${DATABASE_URL}/purchases/${userId}/${itemId}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(purchaseRecord),
         });
-
-        await fetch(`${FIREBASE_DB_URL}/stats/purchasesTotal.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ".sv": "increment" }),
-        }).catch(() => {});
       }
 
-      // Видача оригіналу: пріоритет за file_id, резерв — copyMessage з Vault
       const fileId = item?.vaultFileId || payloadData.vaultFileId;
       const vaultMsgId = item?.vaultMessageId || payloadData.vaultMessageId;
       const mediaType = item?.vaultMediaType || payloadData.vaultMediaType || "video";
@@ -140,7 +155,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    // 3. Допомога для адміна: переслане або завантажене в бот медіа показує file_id
+    // 3. Допомога для адміна: file_id з надісланого медіа
     if (msg && msg.from?.id === ADMIN_ID) {
       const media =
         msg.video ||
