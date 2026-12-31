@@ -919,11 +919,47 @@
       document.getElementById("previewMediaWrap").innerHTML = "";
     }
 
-    function buyItem(id, price) {
-      if (tg) {
-        tg.sendData(JSON.stringify({ action: "buy", id, price }));
-      } else {
-        alert(`Тест покупки: ${id} за ${price} ⭐`);
+    async function buyItem(id, price) {
+      const item = items.find(i => i.id === id);
+      const itemPrice = Number(price || item?.price || 1);
+      const title = item?.title || "BrightPhone Wallpaper";
+
+      if (!tg) {
+        alert(`Тест покупки: ${id} за ${itemPrice} ⭐`);
+        return;
+      }
+
+      const initData = tg.initData || "";
+      if (!initData) {
+        tg.showAlert("Відкрий оплату всередині Telegram Mini App.");
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/create-invoice", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            initData,
+            itemId: id,
+            title,
+            price: itemPrice,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success || !data.invoiceLink) {
+          throw new Error(data.error || "Не вдалося створити рахунок");
+        }
+
+        tg.openInvoice(data.invoiceLink, (status) => {
+          if (status === "paid") {
+            tg.showAlert("Оплата пройшла! Оригінал скоро прийде в чат з ботом.");
+          } else if (status === "failed") {
+            tg.showAlert("Оплату не завершено.");
+          }
+        });
+      } catch (err) {
+        tg.showAlert(err.message || "Помилка оплати");
       }
     }
 
