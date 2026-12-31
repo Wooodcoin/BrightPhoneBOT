@@ -108,21 +108,29 @@ export default async function handler(req, res) {
       case 'upsertItem': {
         const item = payload || {};
         const id = item.id || `item_${Date.now()}`;
+        const page = item.page || 'image';
+        const previewVideoUrl = String(item.previewVideoUrl || '').trim();
+        const vaultFileId = String(item.vaultFileId || '').trim();
+
         const record = {
           id,
           title: String(item.title || '').trim(),
-          page: item.page || 'image',
-          category: item.category || '',
+          page,
+          category: String(item.category || '').trim(),
           price: Number(item.price || 1),
-          badge: item.badge || (item.page === 'live' ? 'LIVE' : item.page === 'custom' ? 'CUSTOM' : 'IMAGE'),
+          badge: item.badge || (page === 'live' ? 'LIVE' : page === 'custom' ? 'CUSTOM' : 'IMAGE'),
           previewUrl: String(item.previewUrl || '').trim(),
+          previewVideoUrl,
           vaultMessageLink: String(item.vaultMessageLink || '').trim(),
-          vaultFileId: String(item.vaultFileId || '').trim(),
+          vaultFileId,
+          vaultMediaType: item.vaultMediaType || (page === 'live' || previewVideoUrl ? 'video' : 'photo'),
           updatedAt: Date.now(),
         };
+
         if (!record.title || !record.category) {
           return res.status(400).json({ error: 'Title and category required' });
         }
+
         await db.ref(`catalog/items/${id}`).update(record);
         return res.status(200).json({ success: true, item: record });
       }
