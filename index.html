@@ -241,12 +241,15 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      cursor: pointer;
     }
 
-    .card-media img {
+    .card-media img,
+    .card-media video {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
 
     .badge {
@@ -261,6 +264,7 @@
       border: 1px solid var(--cyan);
       color: var(--cyan);
       backdrop-filter: blur(4px);
+      z-index: 2;
     }
 
     .badge.live { border-color: var(--purple); color: #e4a8ff; }
@@ -404,11 +408,11 @@
       opacity: 0.95;
     }
 
-    /* Модалка редактора адміна */
+    /* Модалки */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 6, 13, 0.82);
+      background: rgba(3, 6, 13, 0.85);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
@@ -451,6 +455,28 @@
     }
     .modal-save { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #04131a; }
     .modal-cancel { background: #1a2742; color: #dbe7f7; }
+
+    /* Модалка перегляду прев'ю */
+    .preview-media-wrap {
+      width: 100%;
+      max-height: 62vh;
+      aspect-ratio: 9 / 16;
+      margin: 0 auto;
+      background: #070b14;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-media-wrap video,
+    .preview-media-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
     .empty {
       grid-column: 1 / -1;
@@ -528,12 +554,25 @@
       <div class="modal-title" id="itemModalTitle">Картка</div>
       <input class="modal-input" id="fTitle" placeholder="Назва шпалери" />
       <input class="modal-input" id="fPrice" type="number" min="1" placeholder="Ціна в Stars (1 / 3 / 10)" />
-      <input class="modal-input" id="fPreviewUrl" placeholder="URL прев'ю (9:16)" />
+      <input class="modal-input" id="fPreviewUrl" placeholder="URL картинки-прев'ю / постера (9:16)" />
+      <input class="modal-input" id="fPreviewVideoUrl" placeholder="URL відео-прев'ю (.mp4)" />
       <input class="modal-input" id="fVaultLink" placeholder="Посилання на пост у закритому каналі (Vault)" />
       <input class="modal-input" id="fVaultFileId" placeholder="Telegram file_id оригіналу (опційно)" />
       <div class="modal-actions">
         <button class="modal-btn modal-cancel" onclick="closeItemModal()">Скасувати</button>
         <button class="modal-btn modal-save" onclick="saveItemModal()">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка огляду прев'ю -->
+  <div class="modal-backdrop" id="previewModal" onclick="if (event.target === this) closePreviewModal();">
+    <div class="modal-card">
+      <div class="modal-title" id="previewModalTitle">Огляд</div>
+      <div class="preview-media-wrap" id="previewMediaWrap"></div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-cancel" onclick="closePreviewModal()" id="previewCloseBtn">Закрити</button>
+        <button class="modal-btn modal-save" id="previewBuyBtn">Купити</button>
       </div>
     </div>
   </div>
@@ -557,6 +596,8 @@
         nav_custom: "Замовлення",
         preview: "Прев'ю 9:16",
         view: "Огляд",
+        close: "Закрити",
+        buy: "Купити",
         purchases: "Покупок:",
         empty: "У цій категорії поки немає шпалер.",
         pcs: "шт.",
@@ -573,6 +614,8 @@
         nav_custom: "Custom Orders",
         preview: "Preview 9:16",
         view: "View",
+        close: "Close",
+        buy: "Buy",
         purchases: "Sales:",
         empty: "No wallpapers in this category yet.",
         pcs: "pcs",
@@ -655,6 +698,7 @@
       const dict = I18N[currentLang];
       document.documentElement.lang = currentLang;
       document.getElementById("usersLabel").textContent = dict.users;
+      document.getElementById("previewCloseBtn").textContent = dict.close;
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.getAttribute("data-i18n");
         if (dict[key]) el.textContent = dict[key];
@@ -698,15 +742,17 @@
       grid.innerHTML = list.map(item => {
         const badgeClass = item.page === "live" ? "live" : (item.page === "custom" ? "custom" : "");
         const count = Number(item.purchasesTotal || 0);
-        const mediaHtml = item.previewUrl
-          ? `<img src="${item.previewUrl}" alt="${item.title}" loading="lazy" />`
-          : `<span style="color:#8b9bb4; font-size:12px;">${dict.preview}</span>`;
+        const mediaHtml = item.previewVideoUrl
+          ? `<video src="${item.previewVideoUrl}" ${item.previewUrl ? `poster="${item.previewUrl}"` : ""} autoplay loop muted playsinline preload="metadata"></video>`
+          : (item.previewUrl
+              ? `<img src="${item.previewUrl}" alt="${item.title}" loading="lazy" />`
+              : `<span style="color:#8b9bb4; font-size:12px;">${dict.preview}</span>`);
 
         return `
           <div class="card">
-            <div class="card-media">
+            <div class="card-media" onclick="previewItem('${item.id}')">
               <span class="badge ${badgeClass}">${item.badge || item.page.toUpperCase()}</span>
-              <div class="card-admin-tools ${isAdmin ? "visible" : ""}">
+              <div class="card-admin-tools ${isAdmin ? "visible" : ""}" onclick="event.stopPropagation()">
                 <button class="mini-admin-btn" title="Редагувати" onclick="openEditItemModal('${item.id}')">✏️</button>
                 <button class="mini-admin-btn del" title="Видалити" onclick="deleteItem('${item.id}')">🗑</button>
               </div>
@@ -788,6 +834,7 @@
       document.getElementById("fTitle").value = "";
       document.getElementById("fPrice").value = activePage === "live" ? 10 : (activePage === "custom" ? 3 : 1);
       document.getElementById("fPreviewUrl").value = "";
+      document.getElementById("fPreviewVideoUrl").value = "";
       document.getElementById("fVaultLink").value = "";
       document.getElementById("fVaultFileId").value = "";
       document.getElementById("itemModal").classList.add("open");
@@ -802,6 +849,7 @@
       document.getElementById("fTitle").value = item.title || "";
       document.getElementById("fPrice").value = item.price || 1;
       document.getElementById("fPreviewUrl").value = item.previewUrl || "";
+      document.getElementById("fPreviewVideoUrl").value = item.previewVideoUrl || "";
       document.getElementById("fVaultLink").value = item.vaultMessageLink || "";
       document.getElementById("fVaultFileId").value = item.vaultFileId || "";
       document.getElementById("itemModal").classList.add("open");
@@ -817,11 +865,12 @@
           id: editingItemId || undefined,
           page: activePage,
           category: activeCategory,
-          title: document.getElementById("fTitle").value,
+          title: document.getElementById("fTitle").value.trim(),
           price: Number(document.getElementById("fPrice").value || 1),
-          previewUrl: document.getElementById("fPreviewUrl").value,
-          vaultMessageLink: document.getElementById("fVaultLink").value,
-          vaultFileId: document.getElementById("fVaultFileId").value,
+          previewUrl: document.getElementById("fPreviewUrl").value.trim(),
+          previewVideoUrl: document.getElementById("fPreviewVideoUrl").value.trim(),
+          vaultMessageLink: document.getElementById("fVaultLink").value.trim(),
+          vaultFileId: document.getElementById("fVaultFileId").value.trim(),
         });
         closeItemModal();
       } catch (e) {
@@ -841,13 +890,33 @@
 
     function previewItem(id) {
       const item = items.find(i => i.id === id);
-      if (item?.previewUrl) {
-        window.open(item.previewUrl, "_blank");
-        return;
+      if (!item) return;
+      const dict = I18N[currentLang];
+      const wrap = document.getElementById("previewMediaWrap");
+      document.getElementById("previewModalTitle").textContent = item.title || dict.view;
+
+      if (item.previewVideoUrl) {
+        wrap.innerHTML = `<video src="${item.previewVideoUrl}" ${item.previewUrl ? `poster="${item.previewUrl}"` : ""} controls autoplay loop playsinline></video>`;
+      } else if (item.previewUrl) {
+        wrap.innerHTML = `<img src="${item.previewUrl}" alt="${item.title}" />`;
+      } else {
+        wrap.innerHTML = `<span style="color:#8b9bb4; font-size:13px;">${dict.preview}</span>`;
       }
-      const msg = (currentLang === "en" ? "Preview item: " : "Огляд картки: ") + id;
-      if (tg) tg.showAlert(msg);
-      else alert(msg);
+
+      const buyBtn = document.getElementById("previewBuyBtn");
+      const price = Number(item.price || 1);
+      buyBtn.innerHTML = `${dict.buy} (${price} ${starSvg()})`;
+      buyBtn.onclick = () => {
+        closePreviewModal();
+        buyItem(item.id, price);
+      };
+
+      document.getElementById("previewModal").classList.add("open");
+    }
+
+    function closePreviewModal() {
+      document.getElementById("previewModal").classList.remove("open");
+      document.getElementById("previewMediaWrap").innerHTML = "";
     }
 
     function buyItem(id, price) {
