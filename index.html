@@ -35,7 +35,6 @@
       padding: 14px 14px 104px;
     }
 
-    /* Універсальний 3D-ефект натискання */
     .btn-3d {
       transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
       position: relative;
@@ -46,7 +45,6 @@
       filter: brightness(1.08);
     }
 
-    /* Іконка Telegram Star */
     .tg-star {
       width: 14px;
       height: 14px;
@@ -56,7 +54,6 @@
       filter: drop-shadow(0 1px 3px rgba(255, 196, 0, 0.45));
     }
 
-    /* Шапка */
     .header {
       display: flex;
       justify-content: space-between;
@@ -132,7 +129,6 @@
       box-shadow: 0 0 0 #0a6e8c;
     }
 
-    /* Рядок категорій */
     .chips-row {
       display: flex;
       align-items: center;
@@ -197,7 +193,6 @@
       display: inline-flex;
     }
 
-    /* Заголовок секції */
     .section-meta {
       display: flex;
       justify-content: space-between;
@@ -207,7 +202,6 @@
       color: var(--text-muted);
     }
 
-    /* Сітка карток */
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -334,7 +328,6 @@
       font-weight: 800;
     }
 
-    /* Плаваюча кнопка адміна (+) */
     .fab-add {
       position: fixed;
       right: 16px;
@@ -362,7 +355,6 @@
       box-shadow: 0 1px 0 #481270;
     }
 
-    /* Нижня панель (3 окремі сторінки) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -417,7 +409,6 @@
       opacity: 0.95;
     }
 
-    /* Порожній стан */
     .empty {
       grid-column: 1 / -1;
       text-align: center;
@@ -432,7 +423,6 @@
 </head>
 <body>
 
-  <!-- Шаблон Telegram Star SVG -->
   <svg width="0" height="0" style="position:absolute">
     <defs>
       <linearGradient id="tgStarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -451,7 +441,7 @@
       <div class="logo">BRIGHTPHONE</div>
       <div class="stats-pill" title="Унікальні користувачі Mini App">
         <span class="stats-dot"></span>
-        <span>Користувачів: <strong id="uniqueUsersCount">0</strong></span>
+        <span id="usersLabel">Користувачів:</span> <strong id="uniqueUsersCount">0</strong>
       </div>
     </div>
     <div class="lang-switch">
@@ -466,7 +456,7 @@
   </nav>
 
   <div class="section-meta">
-    <span id="sectionTitle">Розділ: Зображення</span>
+    <span id="sectionTitle">Зображення • Неон</span>
     <span id="itemsCount">0 шт.</span>
   </div>
 
@@ -476,15 +466,15 @@
 
   <footer class="bottom-nav" id="bottomNav">
     <button class="nav-btn btn-3d active" data-page="image" onclick="switchPage('image')">
-      <span>Зображення</span>
+      <span data-i18n="nav_image">Зображення</span>
       <span class="nav-price">1 <svg class="tg-star"><use href="#icon-tg-star"/></svg></span>
     </button>
     <button class="nav-btn btn-3d" data-page="live" onclick="switchPage('live')">
-      <span>Живі шпалери</span>
+      <span data-i18n="nav_live">Живі шпалери</span>
       <span class="nav-price">10 <svg class="tg-star"><use href="#icon-tg-star"/></svg></span>
     </button>
     <button class="nav-btn btn-3d" data-page="custom" onclick="switchPage('custom')">
-      <span>Замовлення</span>
+      <span data-i18n="nav_custom">Замовлення</span>
       <span class="nav-price">3 <svg class="tg-star"><use href="#icon-tg-star"/></svg></span>
     </button>
   </footer>
@@ -496,29 +486,69 @@
       tg.expand();
     }
 
-    // --- Налаштування адміна ---
-    const ADMIN_IDS = [6043278492];
-    const currentUserId = tg?.initDataUnsafe?.user?.id || null;
-    const isAdmin = currentUserId !== null && ADMIN_IDS.includes(currentUserId);
-
-    // Показуємо адмінські кнопки "+" тільки адміну
-    if (isAdmin) {
-      document.getElementById("addCatBtn").classList.add("visible");
-      document.getElementById("addCardBtn").classList.add("visible");
-    }
-
-    // --- Лічильник унікальних ID (локальна заглушка до підключення бази) ---
-    const USERS_KEY = "bp_unique_user_ids";
     const PURCHASES_KEY = "bp_item_purchases";
+    let currentLang = "uk";
+    let isAdmin = false;
+    let currentUserId = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : null;
 
-    function registerUserVisit() {
-      const saved = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
-      const visitorKey = currentUserId ? String(currentUserId) : "guest_local";
-      if (!saved.includes(visitorKey)) {
-        saved.push(visitorKey);
-        localStorage.setItem(USERS_KEY, JSON.stringify(saved));
+    const I18N = {
+      uk: {
+        users: "Користувачів:",
+        nav_image: "Зображення",
+        nav_live: "Живі шпалери",
+        nav_custom: "Замовлення",
+        preview: "Прев'ю 9:16",
+        view: "Огляд",
+        purchases: "Покупок:",
+        empty: "У цій категорії поки немає шпалер.",
+        pcs: "шт.",
+        pages: {
+          image: { title: "Зображення", categories: ["Неон", "Ігровий світ", "Природа", "Абстракція"] },
+          live: { title: "Живі шпалери", categories: ["Хіти", "Кіберпанк", "Атмосфера", "Паки"] },
+          custom: { title: "Замовлення", categories: ["Під екран", "Парні", "За описом"] }
+        }
+      },
+      en: {
+        users: "Users:",
+        nav_image: "Images",
+        nav_live: "Live Wallpapers",
+        nav_custom: "Custom Orders",
+        preview: "Preview 9:16",
+        view: "View",
+        purchases: "Sales:",
+        empty: "No wallpapers in this category yet.",
+        pcs: "pcs",
+        pages: {
+          image: { title: "Images", categories: ["Neon", "Game World", "Nature", "Abstract"] },
+          live: { title: "Live Wallpapers", categories: ["Hits", "Cyberpunk", "Atmosphere", "Packs"] },
+          custom: { title: "Custom Orders", categories: ["Lockscreen", "Matching", "By Prompt"] }
+        }
       }
-      document.getElementById("uniqueUsersCount").textContent = saved.length;
+    };
+
+    const DEFAULT_ITEMS = [
+      { id: "citadel", title: "Citadel", page: "image", category: "Неон", price: 1, badge: "IMAGE" },
+      { id: "game_miner", title: "Miner Hero", page: "image", category: "Ігровий світ", price: 1, badge: "IMAGE" },
+      { id: "forest_mist", title: "Forest Mist", page: "image", category: "Природа", price: 1, badge: "IMAGE" },
+      { id: "neon_wave", title: "Neon Wave", page: "image", category: "Абстракція", price: 1, badge: "IMAGE" },
+      { id: "winter_wolf", title: "Winter Wolf", page: "live", category: "Хіти", price: 10, badge: "LIVE" },
+      { id: "cyber_city", title: "Cyber City", page: "live", category: "Кіберпанк", price: 10, badge: "LIVE" },
+      { id: "rain_glass", title: "Rain Glass", page: "live", category: "Атмосфера", price: 10, badge: "LIVE" },
+      { id: "pack_galaxy", title: "Galaxy Pack", page: "live", category: "Паки", price: 10, badge: "LIVE" },
+      { id: "custom_lock", title: "Lockscreen Art", page: "custom", category: "Під екран", price: 3, badge: "CUSTOM" },
+      { id: "custom_pair", title: "Pair Set", page: "custom", category: "Парні", price: 3, badge: "CUSTOM" },
+      { id: "custom_prompt", title: "Custom Idea", page: "custom", category: "За описом", price: 3, badge: "CUSTOM" }
+    ];
+
+    let pagesConfig = JSON.parse(JSON.stringify(I18N.uk.pages));
+    let items = [...DEFAULT_ITEMS];
+    let activePage = "image";
+    let activeCategory = pagesConfig.image.categories[0];
+
+    function setAdminUI(enabled) {
+      isAdmin = Boolean(enabled);
+      document.getElementById("addCatBtn").classList.toggle("visible", isAdmin);
+      document.getElementById("addCardBtn").classList.toggle("visible", isAdmin);
     }
 
     function getPurchasesMap() {
@@ -532,86 +562,100 @@
       return map[id];
     }
 
-    // --- Дані для 3 окремих сторінок та їх категорій ---
-    const PAGES = {
-      image: {
-        title: "Зображення",
-        categories: ["Неон", "Ігровий світ", "Природа", "Абстракція"]
-      },
-      live: {
-        title: "Живі шпалери",
-        categories: ["Хіти", "Кіберпанк", "Атмосфера", "Паки"]
-      },
-      custom: {
-        title: "Замовлення",
-        categories: ["Під екран", "Парні", "За описом"]
-      }
-    };
-
-    const items = [
-      // Зображення (1 зірка)
-      { id: "citadel", title: "Citadel", page: "image", category: "Неон", price: 1, badge: "IMAGE" },
-      { id: "game_miner", title: "Miner Hero", page: "image", category: "Ігровий світ", price: 1, badge: "IMAGE" },
-      { id: "forest_mist", title: "Forest Mist", page: "image", category: "Природа", price: 1, badge: "IMAGE" },
-      { id: "neon_wave", title: "Neon Wave", page: "image", category: "Абстракція", price: 1, badge: "IMAGE" },
-      // Живі шпалери (10 зірок)
-      { id: "winter_wolf", title: "Winter Wolf", page: "live", category: "Хіти", price: 10, badge: "LIVE" },
-      { id: "cyber_city", title: "Cyber City", page: "live", category: "Кіберпанк", price: 10, badge: "LIVE" },
-      { id: "rain_glass", title: "Rain Glass", page: "live", category: "Атмосфера", price: 10, badge: "LIVE" },
-      { id: "pack_galaxy", title: "Galaxy Pack", page: "live", category: "Паки", price: 10, badge: "LIVE" },
-      // Замовлення (3 зірки)
-      { id: "custom_lock", title: "Lockscreen Art", page: "custom", category: "Під екран", price: 3, badge: "CUSTOM" },
-      { id: "custom_pair", title: "Pair Set", page: "custom", category: "Парні", price: 3, badge: "CUSTOM" },
-      { id: "custom_prompt", title: "Custom Idea", page: "custom", category: "За описом", price: 3, badge: "CUSTOM" }
-    ];
-
-    let activePage = "image";
-    let activeCategory = PAGES.image.categories[0];
-
     function starSvg() {
       return `<svg class="tg-star"><use href="#icon-tg-star"/></svg>`;
     }
 
+    function normalizeCatalog(catalog) {
+      if (!catalog || typeof catalog !== "object") return;
+
+      if (catalog.pages && typeof catalog.pages === "object") {
+        const merged = JSON.parse(JSON.stringify(I18N[currentLang].pages));
+        for (const key of ["image", "live", "custom"]) {
+          if (catalog.pages[key]?.title) {
+            merged[key].title = catalog.pages[key].title;
+          }
+        }
+        if (catalog.categories && typeof catalog.categories === "object") {
+          for (const key of ["image", "live", "custom"]) {
+            const catList = Array.isArray(catalog.categories[key])
+              ? catalog.categories[key]
+              : Object.values(catalog.categories[key] || {});
+            if (catList.length) merged[key].categories = catList;
+          }
+        }
+        pagesConfig = merged;
+      }
+
+      if (catalog.items && typeof catalog.items === "object") {
+        const dbItems = Array.isArray(catalog.items)
+          ? catalog.items
+          : Object.entries(catalog.items).map(([id, val]) => ({ id, ...val }));
+        if (dbItems.length) {
+          items = dbItems;
+        }
+      }
+    }
+
+    function applyStaticI18n() {
+      const dict = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.getElementById("usersLabel").textContent = dict.users;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+
     function renderChips() {
       const container = document.getElementById("categoryChips");
-      const cats = PAGES[activePage].categories;
+      const cats = pagesConfig[activePage]?.categories || [];
+      if (!cats.includes(activeCategory)) {
+        activeCategory = cats[0] || "";
+      }
       container.innerHTML = cats.map(cat => `
-        <button class="chip btn-3d ${cat === activeCategory ? "active" : ""}" onclick="selectCategory('${cat}')">
+        <button class="chip btn-3d ${cat === activeCategory ? "active" : ""}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">
           ${cat}
         </button>
       `).join("");
     }
 
     function renderCards() {
+      const dict = I18N[currentLang];
       const grid = document.getElementById("cardsGrid");
       const purchases = getPurchasesMap();
       const list = items.filter(i => i.page === activePage && i.category === activeCategory);
 
-      document.getElementById("sectionTitle").textContent = `${PAGES[activePage].title} • ${activeCategory}`;
-      document.getElementById("itemsCount").textContent = `${list.length} шт.`;
+      const pageTitle = pagesConfig[activePage]?.title || dict.pages[activePage].title;
+      document.getElementById("sectionTitle").textContent = `${pageTitle} • ${activeCategory}`;
+      document.getElementById("itemsCount").textContent = `${list.length} ${dict.pcs}`;
 
       if (!list.length) {
-        grid.innerHTML = `<div class="empty">У цій категорії поки немає шпалер.</div>`;
+        grid.innerHTML = `<div class="empty">${dict.empty}</div>`;
         return;
       }
 
       grid.innerHTML = list.map(item => {
         const badgeClass = item.page === "live" ? "live" : (item.page === "custom" ? "custom" : "");
-        const count = purchases[item.id] || 0;
+        const count = Number(item.purchasesTotal ?? purchases[item.id] ?? 0);
+        const mediaHtml = item.previewUrl
+          ? `<img src="${item.previewUrl}" alt="${item.title}" loading="lazy" />`
+          : `<span style="color:#8b9bb4; font-size:12px;">${dict.preview}</span>`;
+
         return `
           <div class="card">
             <div class="card-media">
-              <span class="badge ${badgeClass}">${item.badge}</span>
-              <span style="color:#8b9bb4; font-size:12px;">Прев'ю 9:16</span>
+              <span class="badge ${badgeClass}">${item.badge || item.page.toUpperCase()}</span>
+              ${mediaHtml}
             </div>
             <div class="card-body">
               <div class="card-title">${item.title}</div>
               <div class="card-actions">
-                <button class="btn-view btn-3d" onclick="previewItem('${item.id}')">Огляд</button>
-                <button class="btn-buy btn-3d" onclick="buyItem('${item.id}', ${item.price})">${item.price} ${starSvg()}</button>
+                <button class="btn-view btn-3d" onclick="previewItem('${item.id}')">${dict.view}</button>
+                <button class="btn-buy btn-3d" onclick="buyItem('${item.id}', ${Number(item.price || 1)})">${Number(item.price || 1)} ${starSvg()}</button>
               </div>
               <div class="card-stats">
-                <span>Покупок:</span>
+                <span>${dict.purchases}</span>
                 <strong>${count}</strong>
               </div>
             </div>
@@ -622,7 +666,8 @@
 
     function switchPage(pageKey) {
       activePage = pageKey;
-      activeCategory = PAGES[pageKey].categories[0];
+      const cats = pagesConfig[pageKey]?.categories || [];
+      activeCategory = cats[0] || "";
 
       document.querySelectorAll(".nav-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.page === pageKey);
@@ -639,7 +684,7 @@
     }
 
     function previewItem(id) {
-      const msg = "Огляд картки: " + id;
+      const msg = currentLang === "en" ? "Preview item: " + id : "Огляд картки: " + id;
       if (tg) tg.showAlert(msg);
       else alert(msg);
     }
@@ -655,25 +700,70 @@
     }
 
     function setLang(lang, el) {
+      currentLang = lang === "en" ? "en" : "uk";
       document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
-      el.classList.add("active");
+      if (el) el.classList.add("active");
+
+      pagesConfig = JSON.parse(JSON.stringify(I18N[currentLang].pages));
+      if (window.BRIGHTPHONE_SESSION?.catalog) {
+        normalizeCatalog(window.BRIGHTPHONE_SESSION.catalog);
+      }
+
+      applyStaticI18n();
+      switchPage(activePage);
     }
 
-    // Заглушки конструктора для адміна
     function openAdminCategoryStub() {
-      const msg = `Заглушка: додавання нової категорії в розділ "${PAGES[activePage].title}"`;
+      if (!isAdmin) return;
+      const msg = `Заглушка: додавання нової категорії в розділ "${pagesConfig[activePage].title}"`;
       if (tg) tg.showAlert(msg);
       else alert(msg);
     }
 
     function openAdminCardStub() {
-      const msg = `Заглушка: додавання нової шпалери в "${PAGES[activePage].title} / ${activeCategory}"`;
+      if (!isAdmin) return;
+      const msg = `Заглушка: додавання нової шпалери в "${pagesConfig[activePage].title} / ${activeCategory}"`;
       if (tg) tg.showAlert(msg);
       else alert(msg);
     }
 
-    registerUserVisit();
-    switchPage("image");
+    async function initBrightPhoneApp() {
+      applyStaticI18n();
+      switchPage("image");
+
+      const initData = tg?.initData || "";
+      if (!initData) {
+        console.warn("Відкрито поза Telegram Mini App — initData відсутній");
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/init", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ initData })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || "Init failed");
+        }
+
+        window.BRIGHTPHONE_SESSION = data;
+        currentUserId = data.userId;
+        setAdminUI(data.role === "admin");
+
+        const totalUsers = Number(data.stats?.totalUsers ?? 0);
+        document.getElementById("uniqueUsersCount").textContent = totalUsers;
+
+        normalizeCatalog(data.catalog);
+        switchPage(activePage);
+      } catch (err) {
+        console.error("BrightPhone init error:", err);
+      }
+    }
+
+    initBrightPhoneApp();
   </script>
 </body>
 </html>
