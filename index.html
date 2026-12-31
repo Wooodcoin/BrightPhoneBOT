@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BrightPhone Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: #0e1628;
+      --cyan: #00f2fe;
+      --mint: #4facfe;
+      --purple: #b026ff;
+      --text-main: #f0f6fc;
+      --text-muted: #8b9bb4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(0, 242, 254, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(176, 38, 255, 0.14), transparent 35%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px 14px 96px;
+    }
+
+    /* Шапка */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      background: linear-gradient(90deg, #00f2fe, #b026ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lang-switch {
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px;
+      border-radius: 20px;
+      border: 1px solid rgba(0, 242, 254, 0.2);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, var(--cyan), var(--mint));
+      color: #05101c;
+    }
+
+    /* Категорії / Фільтри */
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 18px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(14, 22, 40, 0.85);
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.22), rgba(176, 38, 255, 0.25));
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 242, 254, 0.25);
+    }
+
+    /* Сітка карток */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 242, 254, 0.22);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-media {
+      position: relative;
+      aspect-ratio: 9 / 14;
+      background: linear-gradient(160deg, #101d36, #1a1030);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: rgba(7, 11, 20, 0.8);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      backdrop-filter: blur(4px);
+    }
+
+    .badge.live {
+      border-color: var(--purple);
+      color: #e4a8ff;
+    }
+
+    .card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-view {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 242, 254, 0.45);
+      background: transparent;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-buy {
+      flex: 1.2;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #00f2fe, #2bf0a8);
+      color: #04131a;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+    }
+
+    /* Нижня панель (3 головні кнопки) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(7, 11, 20, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(0, 242, 254, 0.25);
+      padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .nav-btn {
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      background: rgba(14, 22, 40, 0.95);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn.primary {
+      background: linear-gradient(135deg, #00f2fe, #4facfe);
+      color: #04131a;
+      border: none;
+      box-shadow: 0 0 14px rgba(0, 242, 254, 0.35);
+    }
+
+    .nav-price {
+      font-size: 11px;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">BRIGHTPHONE</div>
+    <div class="lang-switch">
+      <button class="lang-btn active" onclick="setLang('uk', this)">UK</button>
+      <button class="lang-btn" onclick="setLang('en', this)">EN</button>
+    </div>
+  </header>
+
+  <nav class="chips" id="categoryChips">
+    <button class="chip active" onclick="filterItems('all', this)">Усі</button>
+    <button class="chip" onclick="filterItems('image', this)">1🌟 Зображення</button>
+    <button class="chip" onclick="filterItems('live', this)">10🌟 Живі паки</button>
+    <button class="chip" onclick="filterItems('custom', this)">3🌟 Замовлення</button>
+  </nav>
+
+  <main class="grid" id="cardsGrid"></main>
+
+  <footer class="bottom-nav">
+    <button class="nav-btn" onclick="quickAction('image')">
+      <span>Зображення</span>
+      <span class="nav-price">1 🌟</span>
+    </button>
+    <button class="nav-btn primary" onclick="quickAction('live')">
+      <span>Живі шпалери</span>
+      <span class="nav-price">10 🌟</span>
+    </button>
+    <button class="nav-btn" onclick="quickAction('custom')">
+      <span>Замовлення</span>
+      <span class="nav-price">3 🌟</span>
+    </button>
+  </footer>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    // Тимчасові тестові картки (потім підключимо Firebase з твого сайту)
+    const items = [
+      { id: "citadel", title: "Citadel", type: "image", price: "1 🌟", badge: "IMAGE" },
+      { id: "winter_wolf", title: "Winter Wolf", type: "live", price: "10 🌟", badge: "LIVE" },
+      { id: "game_miner", title: "Miner Hero", type: "image", price: "1 🌟", badge: "IMAGE" },
+      { id: "custom_neon", title: "Custom Art", type: "custom", price: "3 🌟", badge: "CUSTOM" }
+    ];
+
+    function renderCards(filter = "all") {
+      const grid = document.getElementById("cardsGrid");
+      const list = filter === "all" ? items : items.filter(i => i.type === filter);
+
+      grid.innerHTML = list.map(item => `
+        <div class="card">
+          <div class="card-media">
+            <span class="badge ${item.type === 'live' ? 'live' : ''}">${item.badge}</span>
+            <span style="color:#8b9bb4; font-size:12px;">Прев'ю 9:16</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${item.title}</div>
+            <div class="card-actions">
+              <button class="btn-view" onclick="previewItem('${item.id}')">Огляд</button>
+              <button class="btn-buy" onclick="buyItem('${item.id}', '${item.price}')">${item.price}</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function filterItems(type, el) {
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      renderCards(type);
+    }
+
+    function previewItem(id) {
+      if (tg) {
+        tg.showAlert("Огляд картки: " + id);
+      } else {
+        alert("Огляд картки: " + id);
+      }
+    }
+
+    function buyItem(id, price) {
+      if (tg) {
+        tg.sendData(JSON.stringify({ action: "buy", id, price }));
+      } else {
+        alert(`Тест покупки: ${id} за ${price}`);
+      }
+    }
+
+    function quickAction(type) {
+      const chip = document.querySelector(`.chip[onclick*="'${type}'"]`);
+      if (chip) filterItems(type, chip);
+    }
+
+    function setLang(lang, el) {
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    renderCards();
+  </script>
+</body>
+</html>
