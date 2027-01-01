@@ -18,6 +18,11 @@ if (!admin.apps.length && process.env.FIREBASE_SERVICE_ACCOUNT) {
 
 const db = admin.apps.length ? admin.database() : null;
 
+const SERVICE_TITLES = {
+  svc_colorize: "Створення кольору",
+  svc_photo_wallpaper: "Шпалера на телефон за вашим фото",
+};
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(200).send("OK");
@@ -51,11 +56,13 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    // 2. Успішна оплата Stars -> запис у RTDB + видача оригіналу з Vault
     const msg = update.message;
+
+    // 2. Успішна оплата Stars -> запис у RTDB + видача оригіналу або запуск замовлення
     if (msg?.successful_payment) {
       const payment = msg.successful_payment;
       const userId = msg.from.id;
+      const username = msg.from.username ? `@${msg.from.username}` : "без нікнейму";
       const chatId = msg.chat.id;
 
       let payloadData = {};
@@ -66,7 +73,55 @@ export default async function handler(req, res) {
       }
 
       const itemId = payloadData.itemId || "unknown";
+      const orderId = payloadData.orderId || `ord_${Date.now()}`;
+      const isService =
+        payloadData.kind === "service" || String(itemId).startsWith("svc_");
 
+      if (isService) {
+        const serviceTitle = SERVICE_TITLES[itemId] || itemId;
+        const orderRecord = {
+          orderId,
+          userId,
+          username,
+          serviceId: itemId,
+          serviceTitle,
+          amountXtr: payment.total_amount,
+          chargeId: payment.telegram_payment_charge_id,
+          status: "paid_awaiting_photo",
+          paidAt: Date.now(),
+        };
+
+        if (db) {
+          await db.ref(`orders/${orderId}`).set(orderRecord);
+          await db.ref(`user_orders/${userId}/${orderId}`).set(orderRecord);
+          await db.ref("stats/ordersTotal").transaction((v) => (Number(v) || 0) + 1);
+        }
+
+        await tgApi("sendMessage", {
+          chat_id: chatId,
+          text:
+            `✅ Оплату послуги «${serviceTitle}» (${payment.total_amount} ⭐) отримано!\n` +
+            `Номер замовлення: <code>${orderId}</code>\n\n` +
+            `Тепер надішли сюди фото (якщо ще не надіслав) і короткий коментар/побажання.`,
+          parse_mode: "HTML",
+        });
+
+        await tgApi("sendMessage", {
+          chat_id: ADMIN_ID,
+          text:
+            `🎨 <b>Нове оплачене замовлення!</b>\n` +
+            `Послуга: ${serviceTitle} (<code>${itemId}</code>)\n` +
+            `Замовлення: <code>${orderId}</code>\n` +
+            `Клієнт: ${username} (<code>${userId}</code>)\n` +
+            `Сума: ${payment.total_amount} ⭐\n` +
+            `Charge: <code>${payment.telegram_payment_charge_id}</code>`,
+          parse_mode: "HTML",
+        });
+
+        return res.status(200).json({ ok: true });
+      }
+
+      // Звичайна шпалера з каталогу
       let item = null;
       if (db && itemId !== "unknown") {
         const snap = await db.ref(`catalog/items/${itemId}`).once("value");
@@ -168,6 +223,52 @@ export default async function handler(req, res) {
           chat_id: msg.chat.id,
           text: `type: ${kind}\nfile_id:\n<code>${media.file_id}</code>`,
           parse_mode: "HTML",
+        });
+      }
+      return res.status(200).json({ ok: true });
+    }
+
+    // 4. Матеріали від користувача для послуг (фото / документ / відео)
+    if (msg && msg.from?.id && msg.from.id !== ADMIN_ID) {
+      const userId = msg.from.id;
+      const username = msg.from.username ? `@${msg.from.username}` : "без нікнейму";
+      const media =
+        msg.video ||
+        msg.document ||
+        (Array.isArray(msg.photo) ? msg.photo[msg.photo.length - 1] : null);
+
+      if (media?.file_id) {
+        const kind = msg.video ? "video" : msg.document ? "document" : "photo";
+
+        if (db) {
+          await db.ref(`service_submissions/${userId}`).push({
+            userId,
+            username,
+            kind,
+            fileId: media.file_id,
+            caption: msg.caption || "",
+            receivedAt: Date.now(),
+          });
+        }
+
+        await tgApi("forwardMessage", {
+          chat_id: ADMIN_ID,
+          from_chat_id: msg.chat.id,
+          message_id: msg.message_id,
+        });
+
+        await tgApi("sendMessage", {
+          chat_id: ADMIN_ID,
+          text:
+            `📩 Фото/файл для замовлення від ${username} (<code>${userId}</code>)\n` +
+            `Тип: ${kind}` +
+            (msg.caption ? `\nКоментар: ${msg.caption}` : ""),
+          parse_mode: "HTML",
+        });
+
+        await tgApi("sendMessage", {
+          chat_id: msg.chat.id,
+          text: "✅ Матеріал отримано! Передав розробнику.",
         });
       }
     }
