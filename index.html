@@ -870,7 +870,7 @@
 
     let pagesConfig = JSON.parse(JSON.stringify(I18N.uk.pages));
     let items = [...DEFAULT_ITEMS];
-    let customServices = [...DEFAULT_CUSTOM_SERVICES];
+    let customServices = JSON.parse(JSON.stringify(DEFAULT_CUSTOM_SERVICES));
     let activePage = "image";
     let activeCategory = pagesConfig.image.categories[0];
 
@@ -904,17 +904,30 @@
         const dbItems = Array.isArray(catalog.items)
           ? catalog.items
           : Object.entries(catalog.items).map(([id, val]) => ({ id, ...val }));
-        if (dbItems.length) {
-          items = dbItems.filter(i => i.page !== "custom");
-          dbItems.filter(i => i.page === "custom").forEach(dbSvc => {
-            const local = customServices.find(s => s.id === dbSvc.id);
-            if (local) {
-              if (dbSvc.price) local.price = Number(dbSvc.price);
-              if (dbSvc.previewUrl) local.beforeUrl = dbSvc.previewUrl;
-              if (dbSvc.vaultMessageLink) local.afterUrl = dbSvc.vaultMessageLink;
-            }
-          });
+        const catalogItems = dbItems.filter(i => i.page !== "custom");
+        if (catalogItems.length) {
+          items = catalogItems;
         }
+        // Зворотна сумісність, якщо старі дані послуг лежать у catalog.items
+        dbItems.filter(i => i.page === "custom").forEach(dbSvc => {
+          const local = customServices.find(s => s.id === dbSvc.id);
+          if (local) {
+            if (dbSvc.price) local.price = Number(dbSvc.price);
+            if (dbSvc.previewUrl) local.beforeUrl = dbSvc.previewUrl;
+            if (dbSvc.vaultMessageLink) local.afterUrl = dbSvc.vaultMessageLink;
+          }
+        });
+      }
+
+      if (catalog.services && typeof catalog.services === "object") {
+        Object.entries(catalog.services).forEach(([id, svcDb]) => {
+          const local = customServices.find(s => s.id === id);
+          if (local && svcDb) {
+            if (svcDb.price) local.price = Number(svcDb.price);
+            if (svcDb.beforeUrl !== undefined) local.beforeUrl = String(svcDb.beforeUrl || "");
+            if (svcDb.afterUrl !== undefined) local.afterUrl = String(svcDb.afterUrl || "");
+          }
+        });
       }
     }
 
@@ -1129,7 +1142,7 @@
     }
 
     async function payService(serviceId, serviceTitle, price) {
-      await buyItem(serviceId, price, serviceTitle);
+      await buyItem(serviceId, price, serviceTitle, "service");
     }
 
     function openServicePhotoPreview(url, title) {
@@ -1161,7 +1174,7 @@
       const svc = customServices.find(s => s.id === editingServiceId);
       if (!svc) return;
 
-      const newPrice = Number(document.getElementById("sPrice").value || svc.price);
+      const newPrice = Math.max(1, Number(document.getElementById("sPrice").value || svc.price));
       const newBefore = document.getElementById("sBeforeUrl").value.trim();
       const newAfter = document.getElementById("sAfterUrl").value.trim();
 
@@ -1173,14 +1186,11 @@
 
       if (tg?.initData) {
         try {
-          await adminApi("upsertItem", {
+          await adminApi("upsertService", {
             id: svc.id,
-            page: "custom",
-            category: "service",
-            title: svc.title_uk,
             price: newPrice,
-            previewUrl: newBefore,
-            vaultMessageLink: newAfter
+            beforeUrl: newBefore,
+            afterUrl: newAfter,
           });
         } catch (e) {
           alert(e.message);
@@ -1318,7 +1328,7 @@
       document.getElementById("previewBuyBtn").style.display = "inline-block";
     }
 
-    async function buyItem(id, price, customTitle) {
+    async function buyItem(id, price, customTitle, kind = "wallpaper") {
       const item = items.find(i => i.id === id);
       const itemPrice = Number(price || item?.price || 1);
       const title = customTitle || item?.title || "BrightPhone Wallpaper";
@@ -1343,6 +1353,7 @@
             itemId: id,
             title,
             price: itemPrice,
+            kind,
           }),
         });
         const data = await res.json();
