@@ -105,6 +105,7 @@ export default async function handler(req, res) {
     const pagesSnap = await db.ref('catalog/pages').once('value');
     const categoriesSnap = await db.ref('catalog/categories').once('value');
     const itemsSnap = await db.ref('catalog/items').once('value');
+    const servicesSnap = await db.ref('catalog/services').once('value');
 
     return res.status(200).json({
       success: true,
@@ -118,6 +119,7 @@ export default async function handler(req, res) {
         pages: pagesSnap.val() || {},
         categories: categoriesSnap.val() || {},
         items: itemsSnap.val() || {},
+        services: servicesSnap.val() || {},
       },
     });
   } catch (err) {
