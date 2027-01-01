@@ -145,6 +145,7 @@
       gap: 8px;
       margin-bottom: 14px;
     }
+    .chips-row.hidden { display: none; }
 
     .chips {
       display: flex;
@@ -183,13 +184,13 @@
     }
 
     .mini-admin-btn {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(14, 22, 40, 0.95);
       color: #f0f6fc;
-      font-size: 11px;
+      font-size: 12px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -233,6 +234,163 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
+    }
+
+    /* Сітка для розділу Замовлення (послуги) */
+    .services-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .service-card {
+      background: linear-gradient(180deg, rgba(17, 28, 51, 0.94), rgba(11, 18, 34, 0.96));
+      border-radius: 18px;
+      border: 1px solid rgba(255, 202, 40, 0.35);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .service-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .service-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .service-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .service-desc {
+      font-size: 12.5px;
+      color: #b7c6de;
+      line-height: 1.4;
+    }
+
+    .service-price-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .service-price-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 900;
+      background: rgba(255, 202, 40, 0.14);
+      border: 1px solid rgba(255, 202, 40, 0.55);
+      color: #ffe082;
+    }
+
+    .ba-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .ba-box {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #101d36, #1a1030);
+      border: 1px solid rgba(0, 242, 254, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .ba-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ba-label {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      padding: 3px 7px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #e2ecf8;
+      z-index: 2;
+    }
+    .ba-label.after {
+      border-color: var(--mint);
+      color: var(--mint);
+    }
+
+    .ba-placeholder {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 8px;
+    }
+
+    .service-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-svc {
+      padding: 10px 8px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+    }
+
+    .btn-svc-dev {
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      background: linear-gradient(180deg, #162440, #0d1628);
+      color: var(--text-main);
+      box-shadow: 0 3px 0 #060b14;
+    }
+
+    .btn-svc-photo {
+      border: 1px solid rgba(176, 38, 255, 0.5);
+      background: linear-gradient(180deg, #2b1846, #190e2c);
+      color: #eed6ff;
+      box-shadow: 0 3px 0 #0f071c;
+    }
+
+    .btn-svc-pay {
+      grid-column: 1 / -1;
+      border: none;
+      background: linear-gradient(180deg, #25f7ff, #00c4d4);
+      color: #04131a;
+      font-weight: 900;
+      box-shadow: 0 3px 0 #007785, 0 0 12px rgba(0, 242, 254, 0.3);
     }
 
     .card {
@@ -280,7 +438,6 @@
     }
 
     .badge.live { border-color: var(--purple); color: #e4a8ff; }
-    .badge.custom { border-color: #ffca28; color: #ffe082; }
 
     .card-admin-tools {
       position: absolute;
@@ -400,6 +557,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 3px;
       box-shadow: 0 4px 0 #050912;
     }
@@ -447,6 +605,7 @@
     }
 
     .modal-title { font-size: 16px; font-weight: 800; color: var(--cyan); }
+    .modal-label { font-size: 11px; color: var(--text-muted); margin-bottom: -6px; }
     .modal-input {
       width: 100%;
       padding: 10px 12px;
@@ -531,7 +690,7 @@
     </div>
   </header>
 
-  <nav class="chips-row">
+  <nav class="chips-row" id="chipsRow">
     <div class="chips" id="categoryChips"></div>
     <button class="chip-add btn-3d" id="addCatBtn" onclick="openAddCategoryModal()" title="Додати категорію">+</button>
   </nav>
@@ -541,7 +700,7 @@
     <span id="itemsCount">0 шт.</span>
   </div>
 
-  <main class="grid" id="cardsGrid"></main>
+  <main id="cardsGrid" class="grid"></main>
 
   <button class="fab-add btn-3d" id="addCardBtn" onclick="openAddItemModal()" title="Додати шпалеру">+</button>
 
@@ -556,11 +715,11 @@
     </button>
     <button class="nav-btn btn-3d" data-page="custom" onclick="switchPage('custom')">
       <span data-i18n="nav_custom">Замовлення</span>
-      <span class="nav-price">3 <svg class="tg-star"><use href="#icon-tg-star"/></svg></span>
+      <span class="nav-price" data-i18n="nav_custom_sub">Послуги</span>
     </button>
   </footer>
 
-  <!-- Модалка адміна для карток -->
+  <!-- Модалка адміна для карток каталогу -->
   <div class="modal-backdrop" id="itemModal">
     <div class="modal-card">
       <div class="modal-title" id="itemModalTitle">Картка</div>
@@ -573,6 +732,23 @@
       <div class="modal-actions">
         <button class="modal-btn modal-cancel" onclick="closeItemModal()">Скасувати</button>
         <button class="modal-btn modal-save" onclick="saveItemModal()">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Міні-адмінка для послуг (зміна ціни + посилання ДО/ПІСЛЯ) -->
+  <div class="modal-backdrop" id="serviceModal">
+    <div class="modal-card">
+      <div class="modal-title" id="serviceModalTitle">Редагувати послугу</div>
+      <div class="modal-label">Ціна в Telegram Stars</div>
+      <input class="modal-input" id="sPrice" type="number" min="1" placeholder="Ціна в Stars" />
+      <div class="modal-label">Посилання на фото ДО (зовнішній хаб)</div>
+      <input class="modal-input" id="sBeforeUrl" placeholder="https://..." />
+      <div class="modal-label">Посилання на фото ПІСЛЯ (зовнішній хаб)</div>
+      <input class="modal-input" id="sAfterUrl" placeholder="https://..." />
+      <div class="modal-actions">
+        <button class="modal-btn modal-cancel" onclick="closeServiceModal()">Скасувати</button>
+        <button class="modal-btn modal-save" onclick="saveServiceModal()">Зберегти</button>
       </div>
     </div>
   </div>
@@ -596,9 +772,12 @@
       tg.expand();
     }
 
+    const DEV_USERNAME = "VoooodCoin";
+
     let currentLang = "uk";
     let isAdmin = false;
     let editingItemId = null;
+    let editingServiceId = null;
 
     const I18N = {
       uk: {
@@ -606,6 +785,7 @@
         nav_image: "Зображення",
         nav_live: "Живі шпалери",
         nav_custom: "Замовлення",
+        nav_custom_sub: "Послуги",
         preview: "Прев'ю 9:16",
         view: "Огляд",
         close: "Закрити",
@@ -613,10 +793,17 @@
         purchases: "Покупок:",
         empty: "У цій категорії поки немає шпалер.",
         pcs: "шт.",
+        svc_count: "послуг",
+        before: "ДО",
+        after: "ПІСЛЯ",
+        add_photo_hint: "Додай URL через ✏️",
+        btn_dev: "Зв'язок з розробником",
+        btn_send_photo: "Відправити фото",
+        btn_pay_service: "Оплата послуги",
         pages: {
           image: { title: "Зображення", categories: ["Неон", "Ігровий світ", "Природа", "Абстракція"] },
           live: { title: "Живі шпалери", categories: ["Хіти", "Кіберпанк", "Атмосфера", "Паки"] },
-          custom: { title: "Замовлення", categories: ["Під екран", "Парні", "За описом"] }
+          custom: { title: "Замовлення", categories: [] }
         }
       },
       en: {
@@ -624,6 +811,7 @@
         nav_image: "Images",
         nav_live: "Live Wallpapers",
         nav_custom: "Custom Orders",
+        nav_custom_sub: "Services",
         preview: "Preview 9:16",
         view: "View",
         close: "Close",
@@ -631,10 +819,17 @@
         purchases: "Sales:",
         empty: "No wallpapers in this category yet.",
         pcs: "pcs",
+        svc_count: "services",
+        before: "BEFORE",
+        after: "AFTER",
+        add_photo_hint: "Add URL via ✏️",
+        btn_dev: "Contact Developer",
+        btn_send_photo: "Send Photo",
+        btn_pay_service: "Pay for Service",
         pages: {
           image: { title: "Images", categories: ["Neon", "Game World", "Nature", "Abstract"] },
           live: { title: "Live Wallpapers", categories: ["Hits", "Cyberpunk", "Atmosphere", "Packs"] },
-          custom: { title: "Custom Orders", categories: ["Lockscreen", "Matching", "By Prompt"] }
+          custom: { title: "Custom Orders", categories: [] }
         }
       }
     };
@@ -647,21 +842,47 @@
       { id: "winter_wolf", title: "Winter Wolf", page: "live", category: "Хіти", price: 10, badge: "LIVE" },
       { id: "cyber_city", title: "Cyber City", page: "live", category: "Кіберпанк", price: 10, badge: "LIVE" },
       { id: "rain_glass", title: "Rain Glass", page: "live", category: "Атмосфера", price: 10, badge: "LIVE" },
-      { id: "pack_galaxy", title: "Galaxy Pack", page: "live", category: "Паки", price: 10, badge: "LIVE" },
-      { id: "custom_lock", title: "Lockscreen Art", page: "custom", category: "Під екран", price: 3, badge: "CUSTOM" },
-      { id: "custom_pair", title: "Pair Set", page: "custom", category: "Парні", price: 3, badge: "CUSTOM" },
-      { id: "custom_prompt", title: "Custom Idea", page: "custom", category: "За описом", price: 3, badge: "CUSTOM" }
+      { id: "pack_galaxy", title: "Galaxy Pack", page: "live", category: "Паки", price: 10, badge: "LIVE" }
+    ];
+
+    const DEFAULT_CUSTOM_SERVICES = [
+      {
+        id: "svc_colorize",
+        title_uk: "Створення кольору",
+        title_en: "Photo Colorization",
+        desc_uk: "Відновлення чіткості та природне розфарбування чорно-білих або старих фотографій.",
+        desc_en: "Sharpness restoration and natural colorization of black & white or old photos.",
+        price: 3,
+        beforeUrl: "",
+        afterUrl: ""
+      },
+      {
+        id: "svc_photo_wallpaper",
+        title_uk: "Шпалера на телефон за вашим фото",
+        title_en: "Custom Phone Wallpaper from Your Photo",
+        desc_uk: "Художня обробка вашого кадру у формат 9:16 зі стилізацією, декором та текстом під екран.",
+        desc_en: "Artistic 9:16 styling of your photo with custom decor and text for your lockscreen.",
+        price: 5,
+        beforeUrl: "",
+        afterUrl: ""
+      }
     ];
 
     let pagesConfig = JSON.parse(JSON.stringify(I18N.uk.pages));
     let items = [...DEFAULT_ITEMS];
+    let customServices = [...DEFAULT_CUSTOM_SERVICES];
     let activePage = "image";
     let activeCategory = pagesConfig.image.categories[0];
 
     function setAdminUI(enabled) {
       isAdmin = Boolean(enabled);
-      document.getElementById("addCatBtn").classList.toggle("visible", isAdmin);
-      document.getElementById("addCardBtn").classList.toggle("visible", isAdmin);
+      updateAdminVisibility();
+    }
+
+    function updateAdminVisibility() {
+      const isCatalogPage = activePage !== "custom";
+      document.getElementById("addCatBtn").classList.toggle("visible", isAdmin && isCatalogPage);
+      document.getElementById("addCardBtn").classList.toggle("visible", isAdmin && isCatalogPage);
     }
 
     function starSvg() {
@@ -671,7 +892,7 @@
     function normalizeCatalog(catalog) {
       if (!catalog || typeof catalog !== "object") return;
       const merged = JSON.parse(JSON.stringify(I18N[currentLang].pages));
-      for (const key of ["image", "live", "custom"]) {
+      for (const key of ["image", "live"]) {
         if (catalog.pages?.[key]?.title) merged[key].title = catalog.pages[key].title;
         const catSrc = catalog.categories?.[key];
         const catList = Array.isArray(catSrc) ? catSrc : Object.values(catSrc || {});
@@ -683,7 +904,17 @@
         const dbItems = Array.isArray(catalog.items)
           ? catalog.items
           : Object.entries(catalog.items).map(([id, val]) => ({ id, ...val }));
-        if (dbItems.length) items = dbItems;
+        if (dbItems.length) {
+          items = dbItems.filter(i => i.page !== "custom");
+          dbItems.filter(i => i.page === "custom").forEach(dbSvc => {
+            const local = customServices.find(s => s.id === dbSvc.id);
+            if (local) {
+              if (dbSvc.price) local.price = Number(dbSvc.price);
+              if (dbSvc.previewUrl) local.beforeUrl = dbSvc.previewUrl;
+              if (dbSvc.vaultMessageLink) local.afterUrl = dbSvc.vaultMessageLink;
+            }
+          });
+        }
       }
     }
 
@@ -718,6 +949,13 @@
     }
 
     function renderChips() {
+      const chipsRow = document.getElementById("chipsRow");
+      if (activePage === "custom") {
+        chipsRow.classList.add("hidden");
+        return;
+      }
+      chipsRow.classList.remove("hidden");
+
       const container = document.getElementById("categoryChips");
       const cats = pagesConfig[activePage]?.categories || [];
       if (!cats.includes(activeCategory)) activeCategory = cats[0] || "";
@@ -737,11 +975,76 @@
       }).join("");
     }
 
-    function renderCards() {
+    function renderCustomServices() {
       const dict = I18N[currentLang];
       const grid = document.getElementById("cardsGrid");
-      const list = items.filter(i => i.page === activePage && i.category === activeCategory);
+      grid.className = "services-list";
 
+      document.getElementById("sectionTitle").textContent = dict.pages.custom.title;
+      document.getElementById("itemsCount").textContent = `${customServices.length} ${dict.svc_count}`;
+
+      grid.innerHTML = customServices.map(svc => {
+        const title = currentLang === "en" ? svc.title_en : svc.title_uk;
+        const desc = currentLang === "en" ? svc.desc_en : svc.desc_uk;
+        const safeTitle = title.replace(/'/g, "\\'");
+
+        const beforeHtml = svc.beforeUrl
+          ? `<img src="${svc.beforeUrl}" alt="${title} (${dict.before})" loading="lazy" />`
+          : `<span class="ba-placeholder">${dict.before}<br>${isAdmin ? dict.add_photo_hint : ""}</span>`;
+
+        const afterHtml = svc.afterUrl
+          ? `<img src="${svc.afterUrl}" alt="${title} (${dict.after})" loading="lazy" />`
+          : `<span class="ba-placeholder">${dict.after}<br>${isAdmin ? dict.add_photo_hint : ""}</span>`;
+
+        const editBtn = isAdmin
+          ? `<button class="mini-admin-btn" title="Змінити ціну / фото" onclick="openServiceModal('${svc.id}')">✏️</button>`
+          : "";
+
+        return `
+          <section class="service-card">
+            <div class="service-head">
+              <div class="service-title-wrap">
+                <div class="service-title">${title}</div>
+                <div class="service-desc">${desc}</div>
+              </div>
+              <div class="service-price-wrap">
+                <div class="service-price-pill">${Number(svc.price)} ${starSvg()}</div>
+                ${editBtn}
+              </div>
+            </div>
+
+            <div class="ba-grid">
+              <div class="ba-box" onclick="openServicePhotoPreview('${svc.beforeUrl}', '${safeTitle} • ${dict.before}')">
+                <span class="ba-label">${dict.before}</span>
+                ${beforeHtml}
+              </div>
+              <div class="ba-box" onclick="openServicePhotoPreview('${svc.afterUrl}', '${safeTitle} • ${dict.after}')">
+                <span class="ba-label after">${dict.after}</span>
+                ${afterHtml}
+              </div>
+            </div>
+
+            <div class="service-actions">
+              <button class="btn-svc btn-svc-dev btn-3d" onclick="contactDev('${safeTitle}')">${dict.btn_dev}</button>
+              <button class="btn-svc btn-svc-photo btn-3d" onclick="sendServicePhoto('${svc.id}', '${safeTitle}')">${dict.btn_send_photo}</button>
+              <button class="btn-svc btn-svc-pay btn-3d" onclick="payService('${svc.id}', '${safeTitle}', ${Number(svc.price)})">${dict.btn_pay_service} ${Number(svc.price)} ${starSvg()}</button>
+            </div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function renderCards() {
+      if (activePage === "custom") {
+        renderCustomServices();
+        return;
+      }
+
+      const dict = I18N[currentLang];
+      const grid = document.getElementById("cardsGrid");
+      grid.className = "grid";
+
+      const list = items.filter(i => i.page === activePage && i.category === activeCategory);
       const pageTitle = pagesConfig[activePage]?.title || dict.pages[activePage].title;
       document.getElementById("sectionTitle").textContent = `${pageTitle} • ${activeCategory}`;
       document.getElementById("itemsCount").textContent = `${list.length} ${dict.pcs}`;
@@ -752,7 +1055,7 @@
       }
 
       grid.innerHTML = list.map(item => {
-        const badgeClass = item.page === "live" ? "live" : (item.page === "custom" ? "custom" : "");
+        const badgeClass = item.page === "live" ? "live" : "";
         const count = Number(item.purchasesTotal || 0);
         const mediaHtml = item.previewVideoUrl
           ? `<video src="${item.previewVideoUrl}" ${item.previewUrl ? `poster="${item.previewUrl}"` : ""} autoplay loop muted playsinline preload="metadata"></video>`
@@ -793,6 +1096,7 @@
       document.querySelectorAll(".nav-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.page === pageKey);
       });
+      updateAdminVisibility();
       renderChips();
       renderCards();
     }
@@ -801,6 +1105,87 @@
       activeCategory = cat;
       renderChips();
       renderCards();
+    }
+
+    function contactDev(serviceTitle) {
+      const text = encodeURIComponent(`Вітаю! Питання по послузі: ${serviceTitle}`);
+      const url = `https://t.me/${DEV_USERNAME}?text=${text}`;
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, "_blank");
+      }
+    }
+
+    function sendServicePhoto(serviceId, serviceTitle) {
+      const msg = currentLang === "en"
+        ? `Please send your photo directly to the bot chat with the note: "${serviceTitle}"`
+        : `Надішліть ваше фото прямо в чат з ботом і вкажіть послугу: «${serviceTitle}».`;
+      if (tg?.showAlert) {
+        tg.showAlert(msg);
+      } else {
+        alert(msg);
+      }
+    }
+
+    async function payService(serviceId, serviceTitle, price) {
+      await buyItem(serviceId, price, serviceTitle);
+    }
+
+    function openServicePhotoPreview(url, title) {
+      if (!url) return;
+      const wrap = document.getElementById("previewMediaWrap");
+      document.getElementById("previewModalTitle").textContent = title;
+      wrap.innerHTML = `<img src="${url}" alt="${title}" />`;
+      document.getElementById("previewBuyBtn").style.display = "none";
+      document.getElementById("previewModal").classList.add("open");
+    }
+
+    function openServiceModal(id) {
+      if (!isAdmin) return;
+      const svc = customServices.find(s => s.id === id);
+      if (!svc) return;
+      editingServiceId = id;
+      document.getElementById("serviceModalTitle").textContent = currentLang === "en" ? svc.title_en : svc.title_uk;
+      document.getElementById("sPrice").value = Number(svc.price || 1);
+      document.getElementById("sBeforeUrl").value = svc.beforeUrl || "";
+      document.getElementById("sAfterUrl").value = svc.afterUrl || "";
+      document.getElementById("serviceModal").classList.add("open");
+    }
+
+    function closeServiceModal() {
+      document.getElementById("serviceModal").classList.remove("open");
+    }
+
+    async function saveServiceModal() {
+      const svc = customServices.find(s => s.id === editingServiceId);
+      if (!svc) return;
+
+      const newPrice = Number(document.getElementById("sPrice").value || svc.price);
+      const newBefore = document.getElementById("sBeforeUrl").value.trim();
+      const newAfter = document.getElementById("sAfterUrl").value.trim();
+
+      svc.price = newPrice;
+      svc.beforeUrl = newBefore;
+      svc.afterUrl = newAfter;
+      renderCards();
+      closeServiceModal();
+
+      if (tg?.initData) {
+        try {
+          await adminApi("upsertItem", {
+            id: svc.id,
+            page: "custom",
+            category: "service",
+            title: svc.title_uk,
+            price: newPrice,
+            previewUrl: newBefore,
+            vaultMessageLink: newAfter
+          });
+        } catch (e) {
+          alert(e.message);
+        }
+      }
     }
 
     async function openAddCategoryModal() {
@@ -844,7 +1229,7 @@
       editingItemId = null;
       document.getElementById("itemModalTitle").textContent = "Додати шпалеру";
       document.getElementById("fTitle").value = "";
-      document.getElementById("fPrice").value = activePage === "live" ? 10 : (activePage === "custom" ? 3 : 1);
+      document.getElementById("fPrice").value = activePage === "live" ? 10 : 1;
       document.getElementById("fPreviewUrl").value = "";
       document.getElementById("fPreviewVideoUrl").value = "";
       document.getElementById("fVaultLink").value = "";
@@ -917,6 +1302,7 @@
 
       const buyBtn = document.getElementById("previewBuyBtn");
       const price = Number(item.price || 1);
+      buyBtn.style.display = "inline-block";
       buyBtn.innerHTML = `${dict.buy} (${price} ${starSvg()})`;
       buyBtn.onclick = () => {
         closePreviewModal();
@@ -929,15 +1315,16 @@
     function closePreviewModal() {
       document.getElementById("previewModal").classList.remove("open");
       document.getElementById("previewMediaWrap").innerHTML = "";
+      document.getElementById("previewBuyBtn").style.display = "inline-block";
     }
 
-    async function buyItem(id, price) {
+    async function buyItem(id, price, customTitle) {
       const item = items.find(i => i.id === id);
       const itemPrice = Number(price || item?.price || 1);
-      const title = item?.title || "BrightPhone Wallpaper";
+      const title = customTitle || item?.title || "BrightPhone Wallpaper";
 
       if (!tg) {
-        alert(`Тест покупки: ${id} за ${itemPrice} ⭐`);
+        alert(`Тест покупки: ${title} за ${itemPrice} ⭐`);
         return;
       }
 
@@ -965,7 +1352,7 @@
 
         tg.openInvoice(data.invoiceLink, (status) => {
           if (status === "paid") {
-            tg.showAlert("Оплата пройшла! Оригінал скоро прийде в чат з ботом.");
+            tg.showAlert("Оплата пройшла! Оригінал / підтвердження замовлення скоро прийде в чат з ботом.");
           } else if (status === "failed") {
             tg.showAlert("Оплату не завершено.");
           }
