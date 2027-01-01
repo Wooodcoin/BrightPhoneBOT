@@ -105,10 +105,41 @@ export default async function handler(req, res) {
         return res.status(200).json({ success: true });
       }
 
+      case 'upsertService': {
+        const svc = payload || {};
+        const id = String(svc.id || '').trim();
+        if (!id) return res.status(400).json({ error: 'Missing service id' });
+
+        const record = {
+          id,
+          price: Math.max(1, Number(svc.price || 1)),
+          beforeUrl: String(svc.beforeUrl || '').trim(),
+          afterUrl: String(svc.afterUrl || '').trim(),
+          updatedAt: Date.now(),
+        };
+
+        await db.ref(`catalog/services/${id}`).update(record);
+        return res.status(200).json({ success: true, service: record });
+      }
+
       case 'upsertItem': {
         const item = payload || {};
         const id = item.id || `item_${Date.now()}`;
         const page = item.page || 'image';
+
+        // Якщо редагують послугу з розділу "Замовлення" — зберігаємо її окремо в catalog/services
+        if (page === 'custom') {
+          const serviceRecord = {
+            id,
+            price: Math.max(1, Number(item.price || 1)),
+            beforeUrl: String(item.beforeUrl ?? item.previewUrl ?? '').trim(),
+            afterUrl: String(item.afterUrl ?? item.vaultMessageLink ?? '').trim(),
+            updatedAt: Date.now(),
+          };
+          await db.ref(`catalog/services/${id}`).update(serviceRecord);
+          return res.status(200).json({ success: true, service: serviceRecord });
+        }
+
         const previewVideoUrl = String(item.previewVideoUrl || '').trim();
         const vaultFileId = String(item.vaultFileId || '').trim();
 
@@ -117,8 +148,8 @@ export default async function handler(req, res) {
           title: String(item.title || '').trim(),
           page,
           category: String(item.category || '').trim(),
-          price: Number(item.price || 1),
-          badge: item.badge || (page === 'live' ? 'LIVE' : page === 'custom' ? 'CUSTOM' : 'IMAGE'),
+          price: Math.max(1, Number(item.price || 1)),
+          badge: item.badge || (page === 'live' ? 'LIVE' : 'IMAGE'),
           previewUrl: String(item.previewUrl || '').trim(),
           previewVideoUrl,
           vaultMessageLink: String(item.vaultMessageLink || '').trim(),
