@@ -23,6 +23,10 @@ const SERVICE_TITLES = {
   svc_photo_wallpaper: "Шпалера на телефон за вашим фото",
 };
 
+function round2(val) {
+  return Math.round((Number(val) || 0) * 100) / 100;
+}
+
 function extractMedia(msg) {
   if (!msg) return null;
   if (msg.video) return { kind: "video", fileId: msg.video.file_id, field: "video", method: "sendVideo" };
@@ -32,6 +36,90 @@ function extractMedia(msg) {
     return { kind: "photo", fileId: best.file_id, field: "photo", method: "sendPhoto" };
   }
   return null;
+}
+
+async function awardReferralBonus({ buyerId, buyerUsername, amountXtr, itemId, orderId, chargeId, isService, tgApi }) {
+  if (!db) return null;
+  const paidAmount = Number(amountXtr || 0);
+  if (paidAmount <= 0) return null;
+
+  const buyerSnap = await db.ref(`users/${buyerId}/referredBy`).once("value");
+  const referrerId = buyerSnap.val();
+  if (!referrerId || String(referrerId) === String(buyerId)) return null;
+
+  const reward = round2(paidAmount * 0.05);
+  if (reward <= 0) return null;
+
+  const refUserRef = db.ref(`users/${referrerId}/refBonus`);
+  let newBalance = 0;
+
+  await refUserRef.transaction((current) => {
+    const cur = round2(current || 0);
+    newBalance = round2(cur + reward);
+    return newBalance;
+  });
+
+  await db.ref(`referrals_balance/${referrerId}`).set(newBalance);
+  await db.ref(`referral_earnings/${referrerId}/${chargeId || orderId}`).set({
+    fromUserId: String(buyerId),
+    fromUsername: buyerUsername,
+    itemId,
+    orderId,
+    isService: Boolean(isService),
+    paidStars: paidAmount,
+    reward,
+    createdAt: Date.now(),
+  });
+
+  await tgApi("sendMessage", {
+    chat_id: Number(referrerId),
+    text:
+      `🎁 Реферальний бонус: +${reward.toFixed(2)} ⭐ (5% від покупки ${buyerUsername}).\n` +
+      `Поточний баланс: ${newBalance.toFixed(2)} ⭐`,
+  });
+
+  return { referrerId: String(referrerId), reward, newBalance };
+}
+
+async function consumeBonusHold({ userId, orderId, fallbackUsedBonus }) {
+  if (!db) {
+    return { usedBonus: Math.max(0, Math.trunc(Number(fallbackUsedBonus || 0))), remainingBonus: null };
+  }
+
+  let usedBonus = 0;
+  if (orderId) {
+    const holdRef = db.ref(`bonus_holds/${orderId}`);
+    const holdSnap = await holdRef.once("value");
+    const hold = holdSnap.val();
+    if (hold && String(hold.userId) === String(userId) && hold.status === "reserved") {
+      usedBonus = Math.max(0, Math.trunc(Number(hold.usedBonus || 0)));
+      await holdRef.update({ status: "consumed", consumedAt: Date.now() });
+    }
+  }
+
+  if (!usedBonus && fallbackUsedBonus) {
+    usedBonus = Math.max(0, Math.trunc(Number(fallbackUsedBonus || 0)));
+  }
+
+  if (usedBonus <= 0) {
+    const curSnap = await db.ref(`users/${userId}/refBonus`).once("value");
+    return { usedBonus: 0, remainingBonus: round2(curSnap.val() || 0) };
+  }
+
+  const bonusRef = db.ref(`users/${userId}/refBonus`);
+  let remainingBonus = 0;
+  let actualDeducted = 0;
+
+  await bonusRef.transaction((current) => {
+    const cur = round2(current || 0);
+    actualDeducted = Math.min(usedBonus, Math.floor(cur));
+    remainingBonus = round2(Math.max(0, cur - actualDeducted));
+    return remainingBonus;
+  });
+
+  await db.ref(`referrals_balance/${userId}`).set(remainingBonus);
+
+  return { usedBonus: actualDeducted, remainingBonus };
 }
 
 export default async function handler(req, res) {
@@ -69,7 +157,7 @@ export default async function handler(req, res) {
 
     const msg = update.message;
 
-    // 2. Успішна оплата Stars -> запис у RTDB + видача оригіналу або запуск замовлення
+    // 2. Успішна оплата Stars -> запис у RTDB + рефералка + видача оригіналу або запуск замовлення
     if (msg?.successful_payment) {
       const payment = msg.successful_payment;
       const userId = msg.from.id;
@@ -88,6 +176,18 @@ export default async function handler(req, res) {
       const isService =
         payloadData.kind === "service" || String(itemId).startsWith("svc_");
 
+      // Нарахування 5% рефереру з будь-якої оплати (включно з послугами)
+      await awardReferralBonus({
+        buyerId: userId,
+        buyerUsername: username,
+        amountXtr: payment.total_amount,
+        itemId,
+        orderId,
+        chargeId: payment.telegram_payment_charge_id,
+        isService,
+        tgApi,
+      });
+
       if (isService) {
         const serviceTitle = SERVICE_TITLES[itemId] || itemId;
         const orderRecord = {
@@ -97,6 +197,7 @@ export default async function handler(req, res) {
           serviceId: itemId,
           serviceTitle,
           amountXtr: payment.total_amount,
+          usedBonus: 0,
           chargeId: payment.telegram_payment_charge_id,
           status: "paid_awaiting_photo",
           paidAt: Date.now(),
@@ -124,7 +225,7 @@ export default async function handler(req, res) {
             `Послуга: ${serviceTitle} (<code>${itemId}</code>)\n` +
             `Замовлення: <code>${orderId}</code>\n` +
             `Клієнт: ${username} (<code>${userId}</code>)\n` +
-            `Сума: ${payment.total_amount} ⭐\n` +
+            `Сума: ${payment.total_amount} ⭐ (бонус не застосовується)\n` +
             `Charge: <code>${payment.telegram_payment_charge_id}</code>\n\n` +
             `Відправка результату: надішли фото/файл з підписом <code>/send ${userId} Готово!</code>`,
           parse_mode: "HTML",
@@ -132,6 +233,13 @@ export default async function handler(req, res) {
 
         return res.status(200).json({ ok: true });
       }
+
+      // Списання зарезервованого реферального бонусу для шпалер
+      const { usedBonus, remainingBonus } = await consumeBonusHold({
+        userId,
+        orderId,
+        fallbackUsedBonus: payloadData.usedBonus,
+      });
 
       // Звичайна шпалера з каталогу
       let item = null;
@@ -146,14 +254,16 @@ export default async function handler(req, res) {
       const purchaseRecord = {
         userId,
         itemId,
+        orderId,
         title: item?.title || "",
         amountXtr: payment.total_amount,
+        usedBonus,
         chargeId: payment.telegram_payment_charge_id,
         paidAt: Date.now(),
       };
 
       if (db) {
-        await db.ref(`purchases/${userId}/${itemId}`).set(purchaseRecord);
+        await db.ref(`purchases/${userId}/${orderId}`).set(purchaseRecord);
         await db.ref("stats/purchasesTotal").transaction((v) => (Number(v) || 0) + 1);
         if (itemId !== "unknown") {
           await db
@@ -161,17 +271,35 @@ export default async function handler(req, res) {
             .transaction((v) => (Number(v) || 0) + 1);
         }
       } else {
-        await fetch(`${DATABASE_URL}/purchases/${userId}/${itemId}.json`, {
+        await fetch(`${DATABASE_URL}/purchases/${userId}/${orderId}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(purchaseRecord),
         });
       }
 
+      if (usedBonus > 0) {
+        const remText = remainingBonus !== null ? `${remainingBonus.toFixed(2)} ⭐` : "невідомо";
+        await tgApi("sendMessage", {
+          chat_id: ADMIN_ID,
+          text:
+            `💫 <b>Використано реферальний бонус при оплаті!</b>\n` +
+            `Клієнт: ${username} (<code>${userId}</code>)\n` +
+            `Товар: ${item?.title || itemId} (<code>${itemId}</code>)\n` +
+            `Списано з бонусу: <b>${usedBonus} ⭐</b>\n` +
+            `Оплачено в Stars: <b>${payment.total_amount} ⭐</b>\n` +
+            `Залишок бонусу клієнта: ${remText}`,
+          parse_mode: "HTML",
+        });
+      }
+
       const fileId = item?.vaultFileId || payloadData.vaultFileId;
       const vaultMsgId = item?.vaultMessageId || payloadData.vaultMessageId;
       const mediaType = item?.vaultMediaType || payloadData.vaultMediaType || "video";
-      const caption = `✅ Оплату отримано! Твій оригінал: ${item?.title || "BrightPhone"}`;
+      const caption =
+        usedBonus > 0
+          ? `✅ Оплату отримано (${payment.total_amount} ⭐ + ${usedBonus} бонусних ⭐)! Твій оригінал: ${item?.title || "BrightPhone"}`
+          : `✅ Оплату отримано! Твій оригінал: ${item?.title || "BrightPhone"}`;
 
       let delivered = false;
 
