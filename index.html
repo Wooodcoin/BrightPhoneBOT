@@ -72,7 +72,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .logo-wrap {
@@ -137,6 +137,125 @@
       background: linear-gradient(135deg, var(--cyan), var(--blue));
       color: #04131a;
       box-shadow: 0 3px 0 #0a6e8c, 0 0 10px rgba(0, 242, 254, 0.35);
+    }
+
+    /* Реферальне модальне віконце зверху (тільки Зображення / Живі шпалери) */
+    .ref-banner {
+      background: linear-gradient(135deg, rgba(16, 28, 54, 0.94), rgba(29, 17, 52, 0.92));
+      border: 1px solid rgba(0, 242, 254, 0.38);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ref-banner.hidden { display: none; }
+
+    .ref-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ref-balance-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .ref-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 10px;
+      background: rgba(43, 240, 168, 0.14);
+      border: 1px solid rgba(43, 240, 168, 0.45);
+      color: #8bfad0;
+    }
+
+    .ref-usable-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .ref-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ref-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      background: rgba(7, 11, 20, 0.7);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .ref-toggle.active {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.25), rgba(43, 240, 168, 0.25));
+      border-color: var(--mint);
+      color: #d6fff0;
+    }
+
+    .ref-info-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 242, 254, 0.65);
+      background: rgba(14, 22, 40, 0.95);
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 900;
+      font-style: italic;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ref-link-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .ref-link-input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(7, 11, 20, 0.85);
+      color: #cfe4ff;
+      font-size: 11px;
+      outline: none;
+    }
+
+    .ref-copy-btn {
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #04131a;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .chips-row {
@@ -236,7 +355,6 @@
       gap: 12px;
     }
 
-    /* Сітка для розділу Замовлення (послуги) */
     .services-list {
       display: flex;
       flex-direction: column;
@@ -578,7 +696,6 @@
       opacity: 0.95;
     }
 
-    /* Модалки */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -627,7 +744,15 @@
     .modal-save { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #04131a; }
     .modal-cancel { background: #1a2742; color: #dbe7f7; }
 
-    /* Модалка перегляду прев'ю */
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #d6e4f7;
+    }
+
     .preview-media-wrap {
       width: 100%;
       max-height: 62vh;
@@ -690,6 +815,30 @@
     </div>
   </header>
 
+  <!-- Реферальне віконце зверху (тільки Зображення та Живі шпалери) -->
+  <section class="ref-banner" id="refBanner">
+    <div class="ref-top">
+      <div class="ref-balance-wrap">
+        <span class="ref-pill">
+          <span id="refBonusLabel">Бонус:</span>
+          <strong id="refBonusValue">0.00</strong>
+          <svg class="tg-star"><use href="#icon-tg-star"/></svg>
+        </span>
+        <span class="ref-usable-hint" id="refUsableHint">(до списання: 0 ⭐)</span>
+      </div>
+      <div class="ref-controls">
+        <button class="ref-toggle btn-3d" id="refUseToggle" onclick="toggleUseBonus()">
+          <span id="refToggleText">Використати</span>
+        </button>
+        <button class="ref-info-btn btn-3d" onclick="openRefInfoModal()" title="Правила рефералки">i</button>
+      </div>
+    </div>
+    <div class="ref-link-row">
+      <input class="ref-link-input" id="refLinkInput" readonly value="https://t.me/BrightPhone_Bot?start=ref_0" />
+      <button class="ref-copy-btn btn-3d" id="refCopyBtn" onclick="copyRefLink()">Копіювати</button>
+    </div>
+  </section>
+
   <nav class="chips-row" id="chipsRow">
     <div class="chips" id="categoryChips"></div>
     <button class="chip-add btn-3d" id="addCatBtn" onclick="openAddCategoryModal()" title="Додати категорію">+</button>
@@ -719,6 +868,22 @@
     </button>
   </footer>
 
+  <!-- Модалка правил рефералки (i) -->
+  <div class="modal-backdrop" id="refInfoModal" onclick="if (event.target === this) closeRefInfoModal();">
+    <div class="modal-card">
+      <div class="modal-title" id="refInfoTitle">Реферальна програма (5%)</div>
+      <div class="info-list" id="refInfoBody">
+        <p>• Нараховується <b>5%</b> з усіх оплат запрошеного друга — у «Зображення», «Живі шпалери» та «Замовлення».</p>
+        <p>• Використати бонус можна <b>лише</b> у розділах «Зображення» та «Живі шпалери» (у «Замовлення» списання недоступне).</p>
+        <p>• Бонус можна комбінувати з оплатою Stars. Списується лише <b>ціла частина</b> (кратна 1 ⭐), усе після коми залишається в накопиченні.</p>
+        <p>• Запрошено друзів: <b id="refInvitedCount">0</b>.</p>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-save" onclick="closeRefInfoModal()">Зрозуміло</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Модалка адміна для карток каталогу -->
   <div class="modal-backdrop" id="itemModal">
     <div class="modal-card">
@@ -736,7 +901,7 @@
     </div>
   </div>
 
-  <!-- Міні-адмінка для послуг (зміна ціни + посилання ДО/ПІСЛЯ) -->
+  <!-- Міні-адмінка для послуг -->
   <div class="modal-backdrop" id="serviceModal">
     <div class="modal-card">
       <div class="modal-title" id="serviceModalTitle">Редагувати послугу</div>
@@ -773,11 +938,19 @@
     }
 
     const DEV_USERNAME = "VoooodCoin";
+    const BOT_USERNAME = "BrightPhone_Bot";
 
     let currentLang = "uk";
     let isAdmin = false;
     let editingItemId = null;
     let editingServiceId = null;
+
+    let referralState = {
+      balance: 0,
+      usable: 0,
+      invitedCount: 0,
+      useBonus: false,
+    };
 
     const I18N = {
       uk: {
@@ -800,6 +973,12 @@
         btn_dev: "Зв'язок з розробником",
         btn_send_photo: "Відправити фото",
         btn_pay_service: "Оплата послуги",
+        ref_bonus: "Бонус:",
+        ref_usable: "до списання:",
+        ref_use: "Використати",
+        ref_use_on: "Бонус увімк.",
+        ref_copy: "Копіювати",
+        ref_copied: "Скопійовано!",
         pages: {
           image: { title: "Зображення", categories: ["Неон", "Ігровий світ", "Природа", "Абстракція"] },
           live: { title: "Живі шпалери", categories: ["Хіти", "Кіберпанк", "Атмосфера", "Паки"] },
@@ -826,6 +1005,12 @@
         btn_dev: "Contact Developer",
         btn_send_photo: "Send Photo",
         btn_pay_service: "Pay for Service",
+        ref_bonus: "Bonus:",
+        ref_usable: "usable:",
+        ref_use: "Use bonus",
+        ref_use_on: "Bonus ON",
+        ref_copy: "Copy",
+        ref_copied: "Copied!",
         pages: {
           image: { title: "Images", categories: ["Neon", "Game World", "Nature", "Abstract"] },
           live: { title: "Live Wallpapers", categories: ["Hits", "Cyberpunk", "Atmosphere", "Packs"] },
@@ -885,6 +1070,75 @@
       document.getElementById("addCardBtn").classList.toggle("visible", isAdmin && isCatalogPage);
     }
 
+    function renderReferralBanner() {
+      const banner = document.getElementById("refBanner");
+      const isCatalogPage = activePage !== "custom";
+      banner.classList.toggle("hidden", !isCatalogPage);
+      if (!isCatalogPage) return;
+
+      const dict = I18N[currentLang];
+      const userId = tg?.initDataUnsafe?.user?.id || window.BRIGHTPHONE_SESSION?.userId || "0";
+      const bal = Number(referralState.balance || 0);
+      const usable = Math.max(0, Math.floor(bal));
+      referralState.usable = usable;
+
+      document.getElementById("refBonusLabel").textContent = dict.ref_bonus;
+      document.getElementById("refBonusValue").textContent = bal.toFixed(2);
+      document.getElementById("refUsableHint").textContent = `(${dict.ref_usable} ${usable} ⭐)`;
+      document.getElementById("refLinkInput").value = `https://t.me/${BOT_USERNAME}?start=ref_${userId}`;
+      document.getElementById("refInvitedCount").textContent = Number(referralState.invitedCount || 0);
+
+      const toggle = document.getElementById("refUseToggle");
+      const toggleText = document.getElementById("refToggleText");
+      const canUse = usable >= 1;
+      toggle.disabled = !canUse;
+      toggle.style.opacity = canUse ? "1" : "0.55";
+      if (!canUse) referralState.useBonus = false;
+      toggle.classList.toggle("active", Boolean(referralState.useBonus && canUse));
+      toggleText.textContent = referralState.useBonus && canUse ? dict.ref_use_on : dict.ref_use;
+
+      if (document.getElementById("refCopyBtn").dataset.copied !== "1") {
+        document.getElementById("refCopyBtn").textContent = dict.ref_copy;
+      }
+    }
+
+    function toggleUseBonus() {
+      if (referralState.usable < 1) return;
+      referralState.useBonus = !referralState.useBonus;
+      renderReferralBanner();
+      renderCards();
+    }
+
+    async function copyRefLink() {
+      const input = document.getElementById("refLinkInput");
+      const btn = document.getElementById("refCopyBtn");
+      const dict = I18N[currentLang];
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(input.value);
+        } else {
+          input.select();
+          document.execCommand("copy");
+        }
+        btn.dataset.copied = "1";
+        btn.textContent = dict.ref_copied;
+        setTimeout(() => {
+          btn.dataset.copied = "0";
+          btn.textContent = I18N[currentLang].ref_copy;
+        }, 1600);
+      } catch {
+        input.select();
+      }
+    }
+
+    function openRefInfoModal() {
+      document.getElementById("refInfoModal").classList.add("open");
+    }
+
+    function closeRefInfoModal() {
+      document.getElementById("refInfoModal").classList.remove("open");
+    }
+
     function starSvg() {
       return `<svg class="tg-star"><use href="#icon-tg-star"/></svg>`;
     }
@@ -908,7 +1162,6 @@
         if (catalogItems.length) {
           items = catalogItems;
         }
-        // Зворотна сумісність, якщо старі дані послуг лежать у catalog.items
         dbItems.filter(i => i.page === "custom").forEach(dbSvc => {
           const local = customServices.find(s => s.id === dbSvc.id);
           if (local) {
@@ -959,6 +1212,7 @@
         const key = el.getAttribute("data-i18n");
         if (dict[key]) el.textContent = dict[key];
       });
+      renderReferralBanner();
     }
 
     function renderChips() {
@@ -1047,6 +1301,16 @@
       }).join("");
     }
 
+    function getEffectivePrice(price) {
+      const fullPrice = Math.max(1, Number(price || 1));
+      if (!referralState.useBonus || referralState.usable < 1) {
+        return { fullPrice, usedBonus: 0, starsToPay: fullPrice };
+      }
+      const usedBonus = Math.min(fullPrice, referralState.usable);
+      const starsToPay = Math.max(0, fullPrice - usedBonus);
+      return { fullPrice, usedBonus, starsToPay };
+    }
+
     function renderCards() {
       if (activePage === "custom") {
         renderCustomServices();
@@ -1070,6 +1334,11 @@
       grid.innerHTML = list.map(item => {
         const badgeClass = item.page === "live" ? "live" : "";
         const count = Number(item.purchasesTotal || 0);
+        const eff = getEffectivePrice(item.price || 1);
+        const buyLabel = eff.usedBonus > 0
+          ? `${eff.starsToPay} ${starSvg()} <span style="font-size:10px;opacity:.85">(-${eff.usedBonus})</span>`
+          : `${eff.fullPrice} ${starSvg()}`;
+
         const mediaHtml = item.previewVideoUrl
           ? `<video src="${item.previewVideoUrl}" ${item.previewUrl ? `poster="${item.previewUrl}"` : ""} autoplay loop muted playsinline preload="metadata"></video>`
           : (item.previewUrl
@@ -1090,7 +1359,7 @@
               <div class="card-title">${item.title}</div>
               <div class="card-actions">
                 <button class="btn-view btn-3d" onclick="previewItem('${item.id}')">${dict.view}</button>
-                <button class="btn-buy btn-3d" onclick="buyItem('${item.id}', ${Number(item.price || 1)})">${Number(item.price || 1)} ${starSvg()}</button>
+                <button class="btn-buy btn-3d" onclick="buyItem('${item.id}', ${eff.fullPrice})">${buyLabel}</button>
               </div>
               <div class="card-stats">
                 <span>${dict.purchases}</span>
@@ -1110,6 +1379,7 @@
         btn.classList.toggle("active", btn.dataset.page === pageKey);
       });
       updateAdminVisibility();
+      renderReferralBanner();
       renderChips();
       renderCards();
     }
@@ -1311,12 +1581,14 @@
       }
 
       const buyBtn = document.getElementById("previewBuyBtn");
-      const price = Number(item.price || 1);
+      const eff = getEffectivePrice(item.price || 1);
       buyBtn.style.display = "inline-block";
-      buyBtn.innerHTML = `${dict.buy} (${price} ${starSvg()})`;
+      buyBtn.innerHTML = eff.usedBonus > 0
+        ? `${dict.buy} (${eff.starsToPay} ${starSvg()} + ${eff.usedBonus} бонус)`
+        : `${dict.buy} (${eff.fullPrice} ${starSvg()})`;
       buyBtn.onclick = () => {
         closePreviewModal();
-        buyItem(item.id, price);
+        buyItem(item.id, eff.fullPrice);
       };
 
       document.getElementById("previewModal").classList.add("open");
@@ -1332,9 +1604,10 @@
       const item = items.find(i => i.id === id);
       const itemPrice = Number(price || item?.price || 1);
       const title = customTitle || item?.title || "BrightPhone Wallpaper";
+      const useBonus = kind !== "service" && Boolean(referralState.useBonus && referralState.usable >= 1);
 
       if (!tg) {
-        alert(`Тест покупки: ${title} за ${itemPrice} ⭐`);
+        alert(`Тест покупки: ${title} за ${itemPrice} ⭐ (bonus=${useBonus})`);
         return;
       }
 
@@ -1354,16 +1627,24 @@
             title,
             price: itemPrice,
             kind,
+            useBonus,
           }),
         });
         const data = await res.json();
-        if (!res.ok || !data.success || !data.invoiceLink) {
+        if (!res.ok || !data.success) {
           throw new Error(data.error || "Не вдалося створити рахунок");
+        }
+
+        if (data.paidWithBonusOnly) {
+          tg.showAlert(`Покрито бонусом (${data.usedBonus} ⭐)! Замовлення ${data.orderId} зарезервовано — напиши в чат бота для видачі.`);
+          await initBrightPhoneApp(true);
+          return;
         }
 
         tg.openInvoice(data.invoiceLink, (status) => {
           if (status === "paid") {
             tg.showAlert("Оплата пройшла! Оригінал / підтвердження замовлення скоро прийде в чат з ботом.");
+            setTimeout(() => initBrightPhoneApp(true), 1200);
           } else if (status === "failed") {
             tg.showAlert("Оплату не завершено.");
           }
@@ -1388,13 +1669,14 @@
       if (!keepCurrentPage) switchPage("image");
 
       const initData = tg?.initData || "";
+      const startParam = tg?.initDataUnsafe?.start_param || "";
       if (!initData) return;
 
       try {
         const res = await fetch("/api/init", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ initData })
+          body: JSON.stringify({ initData, startParam })
         });
         const data = await res.json();
         if (!res.ok || !data.success) throw new Error(data.error || "Init failed");
@@ -1403,7 +1685,15 @@
         setAdminUI(data.role === "admin");
         document.getElementById("uniqueUsersCount").textContent = Number(data.stats?.totalUsers ?? 0);
 
+        if (data.referral) {
+          referralState.balance = Number(data.referral.balance || 0);
+          referralState.usable = Number(data.referral.usable || 0);
+          referralState.invitedCount = Number(data.referral.invitedCount || 0);
+          if (referralState.usable < 1) referralState.useBonus = false;
+        }
+
         normalizeCatalog(data.catalog);
+        renderReferralBanner();
         renderChips();
         renderCards();
       } catch (err) {
