@@ -23,6 +23,17 @@ const SERVICE_TITLES = {
   svc_photo_wallpaper: "Шпалера на телефон за вашим фото",
 };
 
+function extractMedia(msg) {
+  if (!msg) return null;
+  if (msg.video) return { kind: "video", fileId: msg.video.file_id, field: "video", method: "sendVideo" };
+  if (msg.document) return { kind: "document", fileId: msg.document.file_id, field: "document", method: "sendDocument" };
+  if (Array.isArray(msg.photo) && msg.photo.length) {
+    const best = msg.photo[msg.photo.length - 1];
+    return { kind: "photo", fileId: best.file_id, field: "photo", method: "sendPhoto" };
+  }
+  return null;
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(200).send("OK");
@@ -114,7 +125,8 @@ export default async function handler(req, res) {
             `Замовлення: <code>${orderId}</code>\n` +
             `Клієнт: ${username} (<code>${userId}</code>)\n` +
             `Сума: ${payment.total_amount} ⭐\n` +
-            `Charge: <code>${payment.telegram_payment_charge_id}</code>`,
+            `Charge: <code>${payment.telegram_payment_charge_id}</code>\n\n` +
+            `Відправка результату: надішли фото/файл з підписом <code>/send ${userId} Готово!</code>`,
           parse_mode: "HTML",
         });
 
@@ -210,18 +222,75 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
-    // 3. Допомога для адміна: file_id з надісланого медіа
+    // 3. Адмінські дії: /send <userId> [підпис] або показ file_id
     if (msg && msg.from?.id === ADMIN_ID) {
-      const media =
-        msg.video ||
-        msg.document ||
-        (Array.isArray(msg.photo) ? msg.photo[msg.photo.length - 1] : null);
+      const text = String(msg.text || msg.caption || "").trim();
+      const media = extractMedia(msg);
 
-      if (media?.file_id) {
-        const kind = msg.video ? "video" : msg.document ? "document" : "photo";
+      const sendMatch = text.match(/^\/send\s+(\d+)(?:\s+([\s\S]*))?$/i);
+      if (sendMatch) {
+        const targetUserId = Number(sendMatch[1]);
+        const customCaption = (sendMatch[2] || "").trim() || "✅ Ваше замовлення готове! Ось оброблений файл від BrightPhone.";
+
+        const replyMedia = extractMedia(msg.reply_to_message);
+        const payloadMedia = media || replyMedia;
+
+        if (!payloadMedia) {
+          await tgApi("sendMessage", {
+            chat_id: msg.chat.id,
+            text: "⚠️ Прикріпи фото/документ/відео до <code>/send userId</code> або зроби реплай на медіа.",
+            parse_mode: "HTML",
+          });
+          return res.status(200).json({ ok: true });
+        }
+
+        const sendRes = await tgApi(payloadMedia.method, {
+          chat_id: targetUserId,
+          [payloadMedia.field]: payloadMedia.fileId,
+          caption: customCaption,
+        });
+
+        if (sendRes.ok) {
+          if (db) {
+            await db.ref(`service_deliveries/${targetUserId}`).push({
+              kind: payloadMedia.kind,
+              fileId: payloadMedia.fileId,
+              caption: customCaption,
+              sentAt: Date.now(),
+            });
+
+            const ordersSnap = await db
+              .ref(`user_orders/${targetUserId}`)
+              .orderByChild("paidAt")
+              .limitToLast(1)
+              .once("value");
+            const ordersVal = ordersSnap.val() || {};
+            const lastOrderId = Object.keys(ordersVal)[0];
+            if (lastOrderId) {
+              await db.ref(`orders/${lastOrderId}/status`).set("delivered");
+              await db.ref(`user_orders/${targetUserId}/${lastOrderId}/status`).set("delivered");
+            }
+          }
+
+          await tgApi("sendMessage", {
+            chat_id: msg.chat.id,
+            text: `✅ Відправлено клієнту <code>${targetUserId}</code>.`,
+            parse_mode: "HTML",
+          });
+        } else {
+          await tgApi("sendMessage", {
+            chat_id: msg.chat.id,
+            text: `❌ Не вдалося відправити клієнту <code>${targetUserId}</code>: ${sendRes.description || "error"}`,
+            parse_mode: "HTML",
+          });
+        }
+        return res.status(200).json({ ok: true });
+      }
+
+      if (media?.fileId) {
         await tgApi("sendMessage", {
           chat_id: msg.chat.id,
-          text: `type: ${kind}\nfile_id:\n<code>${media.file_id}</code>`,
+          text: `type: ${media.kind}\nfile_id:\n<code>${media.fileId}</code>`,
           parse_mode: "HTML",
         });
       }
@@ -232,20 +301,15 @@ export default async function handler(req, res) {
     if (msg && msg.from?.id && msg.from.id !== ADMIN_ID) {
       const userId = msg.from.id;
       const username = msg.from.username ? `@${msg.from.username}` : "без нікнейму";
-      const media =
-        msg.video ||
-        msg.document ||
-        (Array.isArray(msg.photo) ? msg.photo[msg.photo.length - 1] : null);
+      const media = extractMedia(msg);
 
-      if (media?.file_id) {
-        const kind = msg.video ? "video" : msg.document ? "document" : "photo";
-
+      if (media?.fileId) {
         if (db) {
           await db.ref(`service_submissions/${userId}`).push({
             userId,
             username,
-            kind,
-            fileId: media.file_id,
+            kind: media.kind,
+            fileId: media.fileId,
             caption: msg.caption || "",
             receivedAt: Date.now(),
           });
@@ -261,8 +325,9 @@ export default async function handler(req, res) {
           chat_id: ADMIN_ID,
           text:
             `📩 Фото/файл для замовлення від ${username} (<code>${userId}</code>)\n` +
-            `Тип: ${kind}` +
-            (msg.caption ? `\nКоментар: ${msg.caption}` : ""),
+            `Тип: ${media.kind}` +
+            (msg.caption ? `\nКоментар: ${msg.caption}` : "") +
+            `\nВідповідь: <code>/send ${userId} Готово!</code>`,
           parse_mode: "HTML",
         });
 
