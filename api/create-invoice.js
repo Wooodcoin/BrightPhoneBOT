@@ -30,7 +30,7 @@ export default async function handler(req, res) {
   }
 
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
-  const { initData, itemId, title, price } = req.body || {};
+  const { initData, itemId, title, price, kind } = req.body || {};
   if (!initData || !botToken || !itemId) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
@@ -40,15 +40,32 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Invalid initData' });
   }
 
-  const stars = Math.max(1, Number(price || 1));
-  const payload = JSON.stringify({ itemId, userId: tgUser.id });
+  const isCustomService = kind === 'service' || String(itemId).startsWith('svc_');
+  const stars = Math.max(1, Math.trunc(Number(price || 1)));
+  const orderId = `${isCustomService ? 'ord' : 'wp'}_${Date.now().toString(36)}_${crypto.randomBytes(2).toString('hex')}`;
+
+  const payloadObj = {
+    kind: isCustomService ? 'service' : 'wallpaper',
+    itemId: String(itemId).slice(0, 40),
+    orderId,
+    userId: tgUser.id,
+  };
+  const payload = JSON.stringify(payloadObj);
+
+  if (Buffer.byteLength(payload, 'utf8') > 128) {
+    return res.status(400).json({ error: 'Invoice payload too long' });
+  }
+
+  const description = isCustomService
+    ? 'Custom photo or wallpaper service from BrightPhone'
+    : 'Digital wallpaper from BrightPhone';
 
   const tgRes = await fetch(`https://api.telegram.org/bot${botToken}/createInvoiceLink`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      title: String(title || 'BrightPhone Wallpaper').slice(0, 32),
-      description: 'Digital wallpaper from BrightPhone',
+      title: String(title || (isCustomService ? 'BrightPhone Service' : 'BrightPhone Wallpaper')).slice(0, 32),
+      description,
       payload,
       currency: 'XTR',
       prices: [{ label: 'Stars', amount: stars }],
@@ -60,5 +77,10 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: data.description || 'Invoice error' });
   }
 
-  return res.status(200).json({ success: true, invoiceLink: data.result });
+  return res.status(200).json({
+    success: true,
+    invoiceLink: data.result,
+    orderId,
+    kind: payloadObj.kind,
+  });
 }
