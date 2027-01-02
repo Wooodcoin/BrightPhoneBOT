@@ -91,6 +91,13 @@
       line-height: 1;
     }
 
+    .stats-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .stats-pill {
       display: inline-flex;
       align-items: center;
@@ -110,6 +117,10 @@
       border-radius: 50%;
       background: #2bf0a8;
       box-shadow: 0 0 6px #2bf0a8;
+    }
+    .stats-dot.warn {
+      background: #ffca28;
+      box-shadow: 0 0 6px #ffca28;
     }
 
     .lang-switch {
@@ -139,7 +150,6 @@
       box-shadow: 0 3px 0 #0a6e8c, 0 0 10px rgba(0, 242, 254, 0.35);
     }
 
-    /* Реферальне модальне віконце зверху (тільки Зображення / Живі шпалери) */
     .ref-banner {
       background: linear-gradient(135deg, rgba(16, 28, 54, 0.94), rgba(29, 17, 52, 0.92));
       border: 1px solid rgba(0, 242, 254, 0.38);
@@ -625,7 +635,6 @@
     }
     .card-stats strong { color: #2bf0a8; font-weight: 800; }
 
-    /* Незакріплений напис знизу після скролингу всіх шпалер */
     .site-footer-link {
       margin-top: 22px;
       margin-bottom: 10px;
@@ -832,18 +841,20 @@
   <header class="header">
     <div class="logo-wrap">
       <div class="logo">BRIGHTPHONE</div>
-      <div class="stats-pill">
-        <span class="stats-dot"></span>
-        <span id="usersLabel">Користувачів:</span> <strong id="uniqueUsersCount">0</strong>
+      <div class="stats-row">
+        <div class="stats-pill">
+          <span class="stats-dot" id="syncDot"></span>
+          <span id="usersLabel">Користувачів:</span> <strong id="uniqueUsersCount">0</strong>
+        </div>
+        <div class="stats-pill" id="syncStatusPill" style="display:none;"></div>
       </div>
     </div>
     <div class="lang-switch">
-      <button class="lang-btn btn-3d active" onclick="setLang('uk', this)">UK</button>
-      <button class="lang-btn btn-3d" onclick="setLang('en', this)">EN</button>
+      <button class="lang-btn btn-3d active" data-lang="uk">UK</button>
+      <button class="lang-btn btn-3d" data-lang="en">EN</button>
     </div>
   </header>
 
-  <!-- Реферальне віконце зверху (тільки Зображення та Живі шпалери) -->
   <section class="ref-banner" id="refBanner">
     <div class="ref-top">
       <div class="ref-balance-wrap">
@@ -855,21 +866,21 @@
         <span class="ref-usable-hint" id="refUsableHint">(до списання: 0 ⭐)</span>
       </div>
       <div class="ref-controls">
-        <button class="ref-toggle btn-3d" id="refUseToggle" onclick="toggleUseBonus()">
+        <button class="ref-toggle btn-3d" id="refUseToggle">
           <span id="refToggleText">Використати</span>
         </button>
-        <button class="ref-info-btn btn-3d" onclick="openRefInfoModal()" title="Правила рефералки">i</button>
+        <button class="ref-info-btn btn-3d" id="refInfoBtn" title="Правила рефералки">i</button>
       </div>
     </div>
     <div class="ref-link-row">
       <input class="ref-link-input" id="refLinkInput" readonly value="https://t.me/BrightPhone_Bot?start=ref_0" />
-      <button class="ref-copy-btn btn-3d" id="refCopyBtn" onclick="copyRefLink()">Копіювати</button>
+      <button class="ref-copy-btn btn-3d" id="refCopyBtn">Копіювати</button>
     </div>
   </section>
 
   <nav class="chips-row" id="chipsRow">
     <div class="chips" id="categoryChips"></div>
-    <button class="chip-add btn-3d" id="addCatBtn" onclick="openAddCategoryModal()" title="Додати категорію">+</button>
+    <button class="chip-add btn-3d" id="addCatBtn" title="Додати категорію">+</button>
   </nav>
 
   <div class="section-meta">
@@ -880,31 +891,31 @@
   <main id="cardsGrid" class="grid"></main>
 
   <div class="site-footer-link">
-    <a class="site-return-link" href="https://brightphone.vercel.app/" onclick="return openMainSite(event)">
+    <a class="site-return-link" id="returnSiteLink" href="https://brightphone.vercel.app/">
       <span>↗</span>
       <span data-i18n="return_site">Повернення на сайт</span>
     </a>
   </div>
 
-  <button class="fab-add btn-3d" id="addCardBtn" onclick="openAddItemModal()" title="Додати шпалеру">+</button>
+  <button class="fab-add btn-3d" id="addCardBtn" title="Додати шпалеру">+</button>
 
   <footer class="bottom-nav" id="bottomNav">
-    <button class="nav-btn btn-3d active" data-page="image" onclick="switchPage('image')">
+    <button class="nav-btn btn-3d active" data-page="image">
       <span data-i18n="nav_image">Зображення</span>
       <span class="nav-price">1 <svg class="tg-star"><use href="#icon-tg-star"/></svg></span>
     </button>
-    <button class="nav-btn btn-3d" data-page="live" onclick="switchPage('live')">
+    <button class="nav-btn btn-3d" data-page="live">
       <span data-i18n="nav_live">Живі шпалери</span>
       <span class="nav-price">10 <svg class="tg-star"><use href="#icon-tg-star"/></svg></span>
     </button>
-    <button class="nav-btn btn-3d" data-page="custom" onclick="switchPage('custom')">
+    <button class="nav-btn btn-3d" data-page="custom">
       <span data-i18n="nav_custom">Замовлення</span>
       <span class="nav-price" data-i18n="nav_custom_sub">Послуги</span>
     </button>
   </footer>
 
   <!-- Модалка правил рефералки (i) -->
-  <div class="modal-backdrop" id="refInfoModal" onclick="if (event.target === this) closeRefInfoModal();">
+  <div class="modal-backdrop" id="refInfoModal">
     <div class="modal-card">
       <div class="modal-title" id="refInfoTitle">Реферальна програма (5%)</div>
       <div class="info-list" id="refInfoBody">
@@ -914,7 +925,7 @@
         <p>• Запрошено друзів: <b id="refInvitedCount">0</b>.</p>
       </div>
       <div class="modal-actions">
-        <button class="modal-btn modal-save" onclick="closeRefInfoModal()">Зрозуміло</button>
+        <button class="modal-btn modal-save" id="refInfoCloseBtn">Зрозуміло</button>
       </div>
     </div>
   </div>
@@ -930,8 +941,8 @@
       <input class="modal-input" id="fVaultLink" placeholder="Посилання на пост у закритому каналі (Vault)" />
       <input class="modal-input" id="fVaultFileId" placeholder="Telegram file_id оригіналу (опційно)" />
       <div class="modal-actions">
-        <button class="modal-btn modal-cancel" onclick="closeItemModal()">Скасувати</button>
-        <button class="modal-btn modal-save" onclick="saveItemModal()">Зберегти</button>
+        <button class="modal-btn modal-cancel" id="itemCancelBtn">Скасувати</button>
+        <button class="modal-btn modal-save" id="itemSaveBtn">Зберегти</button>
       </div>
     </div>
   </div>
@@ -947,19 +958,19 @@
       <div class="modal-label">Посилання на фото ПІСЛЯ (зовнішній хаб)</div>
       <input class="modal-input" id="sAfterUrl" placeholder="https://..." />
       <div class="modal-actions">
-        <button class="modal-btn modal-cancel" onclick="closeServiceModal()">Скасувати</button>
-        <button class="modal-btn modal-save" onclick="saveServiceModal()">Зберегти</button>
+        <button class="modal-btn modal-cancel" id="serviceCancelBtn">Скасувати</button>
+        <button class="modal-btn modal-save" id="serviceSaveBtn">Зберегти</button>
       </div>
     </div>
   </div>
 
   <!-- Модалка огляду прев'ю -->
-  <div class="modal-backdrop" id="previewModal" onclick="if (event.target === this) closePreviewModal();">
+  <div class="modal-backdrop" id="previewModal">
     <div class="modal-card">
       <div class="modal-title" id="previewModalTitle">Огляд</div>
       <div class="preview-media-wrap" id="previewMediaWrap"></div>
       <div class="modal-actions">
-        <button class="modal-btn modal-cancel" onclick="closePreviewModal()" id="previewCloseBtn">Закрити</button>
+        <button class="modal-btn modal-cancel" id="previewCloseBtn">Закрити</button>
         <button class="modal-btn modal-save" id="previewBuyBtn">Купити</button>
       </div>
     </div>
@@ -980,6 +991,7 @@
     let isAdmin = false;
     let editingItemId = null;
     let editingServiceId = null;
+    let hasCatalogFromServer = false;
 
     let referralState = {
       balance: 0,
@@ -991,6 +1003,7 @@
     const I18N = {
       uk: {
         users: "Користувачів:",
+        offline_hint: "Офлайн / без сесії TG",
         return_site: "Повернення на сайт",
         nav_image: "Зображення",
         nav_live: "Живі шпалери",
@@ -1024,6 +1037,7 @@
       },
       en: {
         users: "Users:",
+        offline_hint: "Offline / no TG session",
         return_site: "Back to site",
         nav_image: "Images",
         nav_live: "Live Wallpapers",
@@ -1097,13 +1111,34 @@
     let activePage = "image";
     let activeCategory = pagesConfig.image.categories[0];
 
-    function openMainSite(event) {
-      if (tg?.openLink) {
-        event.preventDefault();
-        tg.openLink(MAIN_SITE_URL);
-        return false;
+    function sanitizeUrl(raw) {
+      const val = String(raw || "").trim();
+      if (!val) return "";
+      if (val.startsWith("https://") || val.startsWith("http://")) return val;
+      if (val.startsWith("./") || val.startsWith("/")) return val;
+      return "";
+    }
+
+    function createStarEl() {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "tg-star");
+      const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      use.setAttribute("href", "#icon-tg-star");
+      svg.appendChild(use);
+      return svg;
+    }
+
+    function setSyncStatus(mode, text = "") {
+      const dot = document.getElementById("syncDot");
+      const pill = document.getElementById("syncStatusPill");
+      if (mode === "ok") {
+        dot.classList.remove("warn");
+        pill.style.display = "none";
+      } else {
+        dot.classList.add("warn");
+        pill.textContent = text;
+        pill.style.display = text ? "inline-flex" : "none";
       }
-      return true;
     }
 
     function setAdminUI(enabled) {
@@ -1133,7 +1168,7 @@
       document.getElementById("refBonusValue").textContent = bal.toFixed(2);
       document.getElementById("refUsableHint").textContent = `(${dict.ref_usable} ${usable} ⭐)`;
       document.getElementById("refLinkInput").value = `https://t.me/${BOT_USERNAME}?start=ref_${userId}`;
-      document.getElementById("refInvitedCount").textContent = Number(referralState.invitedCount || 0);
+      document.getElementById("refInvitedCount").textContent = String(Number(referralState.invitedCount || 0));
 
       const toggle = document.getElementById("refUseToggle");
       const toggleText = document.getElementById("refToggleText");
@@ -1178,20 +1213,10 @@
       }
     }
 
-    function openRefInfoModal() {
-      document.getElementById("refInfoModal").classList.add("open");
-    }
-
-    function closeRefInfoModal() {
-      document.getElementById("refInfoModal").classList.remove("open");
-    }
-
-    function starSvg() {
-      return `<svg class="tg-star"><use href="#icon-tg-star"/></svg>`;
-    }
-
     function normalizeCatalog(catalog) {
       if (!catalog || typeof catalog !== "object") return;
+      hasCatalogFromServer = true;
+
       const merged = JSON.parse(JSON.stringify(I18N[currentLang].pages));
       for (const key of ["image", "live"]) {
         if (catalog.pages?.[key]?.title) merged[key].title = catalog.pages[key].title;
@@ -1205,18 +1230,10 @@
         const dbItems = Array.isArray(catalog.items)
           ? catalog.items
           : Object.entries(catalog.items).map(([id, val]) => ({ id, ...val }));
-        const catalogItems = dbItems.filter(i => i.page !== "custom");
+        const catalogItems = dbItems.filter(i => i && i.page !== "custom");
         if (catalogItems.length) {
           items = catalogItems;
         }
-        dbItems.filter(i => i.page === "custom").forEach(dbSvc => {
-          const local = customServices.find(s => s.id === dbSvc.id);
-          if (local) {
-            if (dbSvc.price) local.price = Number(dbSvc.price);
-            if (dbSvc.previewUrl) local.beforeUrl = dbSvc.previewUrl;
-            if (dbSvc.vaultMessageLink) local.afterUrl = dbSvc.vaultMessageLink;
-          }
-        });
       }
 
       if (catalog.services && typeof catalog.services === "object") {
@@ -1224,8 +1241,8 @@
           const local = customServices.find(s => s.id === id);
           if (local && svcDb) {
             if (svcDb.price) local.price = Number(svcDb.price);
-            if (svcDb.beforeUrl !== undefined) local.beforeUrl = String(svcDb.beforeUrl || "");
-            if (svcDb.afterUrl !== undefined) local.afterUrl = String(svcDb.afterUrl || "");
+            if (svcDb.beforeUrl !== undefined) local.beforeUrl = sanitizeUrl(svcDb.beforeUrl);
+            if (svcDb.afterUrl !== undefined) local.afterUrl = sanitizeUrl(svcDb.afterUrl);
           }
         });
       }
@@ -1259,6 +1276,9 @@
         const key = el.getAttribute("data-i18n");
         if (dict[key]) el.textContent = dict[key];
       });
+      if (!tg?.initData) {
+        setSyncStatus("warn", dict.offline_hint);
+      }
       renderReferralBanner();
     }
 
@@ -1274,78 +1294,35 @@
       const cats = pagesConfig[activePage]?.categories || [];
       if (!cats.includes(activeCategory)) activeCategory = cats[0] || "";
 
-      container.innerHTML = cats.map(cat => {
-        const escaped = cat.replace(/'/g, "\\'");
-        const adminTools = isAdmin
-          ? `<button class="mini-admin-btn" title="Перейменувати" onclick="renameCategory('${escaped}')">✏️</button>
-             <button class="mini-admin-btn del" title="Видалити" onclick="deleteCategory('${escaped}')">🗑</button>`
-          : "";
-        return `
-          <div class="chip-wrap">
-            <button class="chip btn-3d ${cat === activeCategory ? "active" : ""}" onclick="selectCategory('${escaped}')">${cat}</button>
-            ${adminTools}
-          </div>
-        `;
-      }).join("");
-    }
+      container.innerHTML = "";
+      cats.forEach(cat => {
+        const wrap = document.createElement("div");
+        wrap.className = "chip-wrap";
 
-    function renderCustomServices() {
-      const dict = I18N[currentLang];
-      const grid = document.getElementById("cardsGrid");
-      grid.className = "services-list";
+        const btn = document.createElement("button");
+        btn.className = `chip btn-3d ${cat === activeCategory ? "active" : ""}`;
+        btn.textContent = cat;
+        btn.addEventListener("click", () => selectCategory(cat));
+        wrap.appendChild(btn);
 
-      document.getElementById("sectionTitle").textContent = dict.pages.custom.title;
-      document.getElementById("itemsCount").textContent = `${customServices.length} ${dict.svc_count}`;
+        if (isAdmin) {
+          const editBtn = document.createElement("button");
+          editBtn.className = "mini-admin-btn";
+          editBtn.title = "Перейменувати";
+          editBtn.textContent = "✏️";
+          editBtn.addEventListener("click", () => renameCategory(cat));
+          wrap.appendChild(editBtn);
 
-      grid.innerHTML = customServices.map(svc => {
-        const title = currentLang === "en" ? svc.title_en : svc.title_uk;
-        const desc = currentLang === "en" ? svc.desc_en : svc.desc_uk;
-        const safeTitle = title.replace(/'/g, "\\'");
+          const delBtn = document.createElement("button");
+          delBtn.className = "mini-admin-btn del";
+          delBtn.title = "Видалити";
+          delBtn.textContent = "🗑";
+          delBtn.addEventListener("click", () => deleteCategory(cat));
+          wrap.appendChild(delBtn);
+        }
 
-        const beforeHtml = svc.beforeUrl
-          ? `<img src="${svc.beforeUrl}" alt="${title} (${dict.before})" loading="lazy" />`
-          : `<span class="ba-placeholder">${dict.before}<br>${isAdmin ? dict.add_photo_hint : ""}</span>`;
-
-        const afterHtml = svc.afterUrl
-          ? `<img src="${svc.afterUrl}" alt="${title} (${dict.after})" loading="lazy" />`
-          : `<span class="ba-placeholder">${dict.after}<br>${isAdmin ? dict.add_photo_hint : ""}</span>`;
-
-        const editBtn = isAdmin
-          ? `<button class="mini-admin-btn" title="Змінити ціну / фото" onclick="openServiceModal('${svc.id}')">✏️</button>`
-          : "";
-
-        return `
-          <section class="service-card">
-            <div class="service-head">
-              <div class="service-title-wrap">
-                <div class="service-title">${title}</div>
-                <div class="service-desc">${desc}</div>
-              </div>
-              <div class="service-price-wrap">
-                <div class="service-price-pill">${Number(svc.price)} ${starSvg()}</div>
-                ${editBtn}
-              </div>
-            </div>
-
-            <div class="ba-grid">
-              <div class="ba-box" onclick="openServicePhotoPreview('${svc.beforeUrl}', '${safeTitle} • ${dict.before}')">
-                <span class="ba-label">${dict.before}</span>
-                ${beforeHtml}
-              </div>
-              <div class="ba-box" onclick="openServicePhotoPreview('${svc.afterUrl}', '${safeTitle} • ${dict.after}')">
-                <span class="ba-label after">${dict.after}</span>
-                ${afterHtml}
-              </div>
-            </div>
-
-            <div class="service-actions">
-              <button class="btn-svc btn-svc-dev btn-3d" onclick="contactDev('${safeTitle}')">${dict.btn_dev}</button>
-              <button class="btn-svc btn-svc-photo btn-3d" onclick="sendServicePhoto('${svc.id}', '${safeTitle}')">${dict.btn_send_photo}</button>
-              <button class="btn-svc btn-svc-pay btn-3d" onclick="payService('${svc.id}', '${safeTitle}', ${Number(svc.price)})">${dict.btn_pay_service} ${Number(svc.price)} ${starSvg()}</button>
-            </div>
-          </section>
-        `;
-      }).join("");
+        container.appendChild(wrap);
+      });
     }
 
     function getEffectivePrice(price) {
@@ -1358,6 +1335,111 @@
       return { fullPrice, usedBonus, starsToPay };
     }
 
+    function renderCustomServices() {
+      const dict = I18N[currentLang];
+      const grid = document.getElementById("cardsGrid");
+      grid.className = "services-list";
+      grid.innerHTML = "";
+
+      document.getElementById("sectionTitle").textContent = dict.pages.custom.title;
+      document.getElementById("itemsCount").textContent = `${customServices.length} ${dict.svc_count}`;
+
+      customServices.forEach(svc => {
+        const title = currentLang === "en" ? svc.title_en : svc.title_uk;
+        const desc = currentLang === "en" ? svc.desc_en : svc.desc_uk;
+        const price = Math.max(1, Number(svc.price || 1));
+
+        const card = document.createElement("section");
+        card.className = "service-card";
+
+        const head = document.createElement("div");
+        head.className = "service-head";
+
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "service-title-wrap";
+        const tEl = document.createElement("div");
+        tEl.className = "service-title";
+        tEl.textContent = title;
+        const dEl = document.createElement("div");
+        dEl.className = "service-desc";
+        dEl.textContent = desc;
+        titleWrap.append(tEl, dEl);
+
+        const priceWrap = document.createElement("div");
+        priceWrap.className = "service-price-wrap";
+        const pill = document.createElement("div");
+        pill.className = "service-price-pill";
+        pill.append(document.createTextNode(`${price} `), createStarEl());
+        priceWrap.appendChild(pill);
+
+        if (isAdmin) {
+          const editBtn = document.createElement("button");
+          editBtn.className = "mini-admin-btn";
+          editBtn.title = "Змінити ціну / фото";
+          editBtn.textContent = "✏️";
+          editBtn.addEventListener("click", () => openServiceModal(svc.id));
+          priceWrap.appendChild(editBtn);
+        }
+
+        head.append(titleWrap, priceWrap);
+
+        const baGrid = document.createElement("div");
+        baGrid.className = "ba-grid";
+
+        const makeBox = (url, labelText, isAfter) => {
+          const box = document.createElement("div");
+          box.className = "ba-box";
+          const lbl = document.createElement("span");
+          lbl.className = `ba-label ${isAfter ? "after" : ""}`;
+          lbl.textContent = labelText;
+          box.appendChild(lbl);
+
+          const safeUrl = sanitizeUrl(url);
+          if (safeUrl) {
+            const img = document.createElement("img");
+            img.src = safeUrl;
+            img.alt = `${title} (${labelText})`;
+            img.loading = "lazy";
+            box.appendChild(img);
+            box.addEventListener("click", () => openServicePhotoPreview(safeUrl, `${title} • ${labelText}`));
+          } else {
+            const ph = document.createElement("span");
+            ph.className = "ba-placeholder";
+            ph.textContent = isAdmin ? `${labelText}\n${dict.add_photo_hint}` : labelText;
+            box.appendChild(ph);
+          }
+          return box;
+        };
+
+        baGrid.append(
+          makeBox(svc.beforeUrl, dict.before, false),
+          makeBox(svc.afterUrl, dict.after, true)
+        );
+
+        const actions = document.createElement("div");
+        actions.className = "service-actions";
+
+        const devBtn = document.createElement("button");
+        devBtn.className = "btn-svc btn-svc-dev btn-3d";
+        devBtn.textContent = dict.btn_dev;
+        devBtn.addEventListener("click", () => contactDev(title));
+
+        const photoBtn = document.createElement("button");
+        photoBtn.className = "btn-svc btn-svc-photo btn-3d";
+        photoBtn.textContent = dict.btn_send_photo;
+        photoBtn.addEventListener("click", () => sendServicePhoto(title));
+
+        const payBtn = document.createElement("button");
+        payBtn.className = "btn-svc btn-svc-pay btn-3d";
+        payBtn.append(document.createTextNode(`${dict.btn_pay_service} ${price} `), createStarEl());
+        payBtn.addEventListener("click", () => buyItem(svc.id, price, title, "service"));
+
+        actions.append(devBtn, photoBtn, payBtn);
+        card.append(head, baGrid, actions);
+        grid.appendChild(card);
+      });
+    }
+
     function renderCards() {
       if (activePage === "custom") {
         renderCustomServices();
@@ -1367,6 +1449,7 @@
       const dict = I18N[currentLang];
       const grid = document.getElementById("cardsGrid");
       grid.className = "grid";
+      grid.innerHTML = "";
 
       const list = items.filter(i => i.page === activePage && i.category === activeCategory);
       const pageTitle = pagesConfig[activePage]?.title || dict.pages[activePage].title;
@@ -1374,48 +1457,114 @@
       document.getElementById("itemsCount").textContent = `${list.length} ${dict.pcs}`;
 
       if (!list.length) {
-        grid.innerHTML = `<div class="empty">${dict.empty}</div>`;
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = dict.empty;
+        grid.appendChild(empty);
         return;
       }
 
-      grid.innerHTML = list.map(item => {
-        const badgeClass = item.page === "live" ? "live" : "";
-        const count = Number(item.purchasesTotal || 0);
+      list.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const media = document.createElement("div");
+        media.className = "card-media";
+        media.addEventListener("click", () => previewItem(item.id));
+
+        const badge = document.createElement("span");
+        badge.className = `badge ${item.page === "live" ? "live" : ""}`;
+        badge.textContent = item.badge || item.page.toUpperCase();
+        media.appendChild(badge);
+
+        if (isAdmin) {
+          const tools = document.createElement("div");
+          tools.className = "card-admin-tools visible";
+          tools.addEventListener("click", e => e.stopPropagation());
+
+          const editBtn = document.createElement("button");
+          editBtn.className = "mini-admin-btn";
+          editBtn.title = "Редагувати";
+          editBtn.textContent = "✏️";
+          editBtn.addEventListener("click", () => openEditItemModal(item.id));
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "mini-admin-btn del";
+          delBtn.title = "Видалити";
+          delBtn.textContent = "🗑";
+          delBtn.addEventListener("click", () => deleteItem(item.id));
+
+          tools.append(editBtn, delBtn);
+          media.appendChild(tools);
+        }
+
+        const videoUrl = sanitizeUrl(item.previewVideoUrl);
+        const imgUrl = sanitizeUrl(item.previewUrl);
+
+        if (videoUrl) {
+          const vid = document.createElement("video");
+          vid.src = videoUrl;
+          if (imgUrl) vid.poster = imgUrl;
+          vid.autoplay = true;
+          vid.loop = true;
+          vid.muted = true;
+          vid.playsInline = true;
+          vid.preload = "metadata";
+          media.appendChild(vid);
+        } else if (imgUrl) {
+          const img = document.createElement("img");
+          img.src = imgUrl;
+          img.alt = item.title || "";
+          img.loading = "lazy";
+          media.appendChild(img);
+        } else {
+          const ph = document.createElement("span");
+          ph.style.cssText = "color:#8b9bb4; font-size:12px;";
+          ph.textContent = dict.preview;
+          media.appendChild(ph);
+        }
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "card-title";
+        titleEl.textContent = item.title || "";
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const viewBtn = document.createElement("button");
+        viewBtn.className = "btn-view btn-3d";
+        viewBtn.textContent = dict.view;
+        viewBtn.addEventListener("click", () => previewItem(item.id));
+
         const eff = getEffectivePrice(item.price || 1);
-        const buyLabel = eff.usedBonus > 0
-          ? `${eff.starsToPay} ${starSvg()} <span style="font-size:10px;opacity:.85">(-${eff.usedBonus})</span>`
-          : `${eff.fullPrice} ${starSvg()}`;
+        const buyBtn = document.createElement("button");
+        buyBtn.className = "btn-buy btn-3d";
+        buyBtn.append(document.createTextNode(`${eff.starsToPay} `), createStarEl());
+        if (eff.usedBonus > 0) {
+          const sub = document.createElement("span");
+          sub.style.cssText = "font-size:10px;opacity:.85";
+          sub.textContent = `(-${eff.usedBonus})`;
+          buyBtn.appendChild(sub);
+        }
+        buyBtn.addEventListener("click", () => buyItem(item.id, eff.fullPrice, item.title, "wallpaper"));
 
-        const mediaHtml = item.previewVideoUrl
-          ? `<video src="${item.previewVideoUrl}" ${item.previewUrl ? `poster="${item.previewUrl}"` : ""} autoplay loop muted playsinline preload="metadata"></video>`
-          : (item.previewUrl
-              ? `<img src="${item.previewUrl}" alt="${item.title}" loading="lazy" />`
-              : `<span style="color:#8b9bb4; font-size:12px;">${dict.preview}</span>`);
+        actions.append(viewBtn, buyBtn);
 
-        return `
-          <div class="card">
-            <div class="card-media" onclick="previewItem('${item.id}')">
-              <span class="badge ${badgeClass}">${item.badge || item.page.toUpperCase()}</span>
-              <div class="card-admin-tools ${isAdmin ? "visible" : ""}" onclick="event.stopPropagation()">
-                <button class="mini-admin-btn" title="Редагувати" onclick="openEditItemModal('${item.id}')">✏️</button>
-                <button class="mini-admin-btn del" title="Видалити" onclick="deleteItem('${item.id}')">🗑</button>
-              </div>
-              ${mediaHtml}
-            </div>
-            <div class="card-body">
-              <div class="card-title">${item.title}</div>
-              <div class="card-actions">
-                <button class="btn-view btn-3d" onclick="previewItem('${item.id}')">${dict.view}</button>
-                <button class="btn-buy btn-3d" onclick="buyItem('${item.id}', ${eff.fullPrice})">${buyLabel}</button>
-              </div>
-              <div class="card-stats">
-                <span>${dict.purchases}</span>
-                <strong>${count}</strong>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
+        const stats = document.createElement("div");
+        stats.className = "card-stats";
+        const pLabel = document.createElement("span");
+        pLabel.textContent = dict.purchases;
+        const pVal = document.createElement("strong");
+        pVal.textContent = String(Number(item.purchasesTotal || 0));
+        stats.append(pLabel, pVal);
+
+        body.append(titleEl, actions, stats);
+        card.append(media, body);
+        grid.appendChild(card);
+      });
     }
 
     function switchPage(pageKey) {
@@ -1447,7 +1596,7 @@
       }
     }
 
-    function sendServicePhoto(serviceId, serviceTitle) {
+    function sendServicePhoto(serviceTitle) {
       const msg = currentLang === "en"
         ? `Please send your photo directly to the bot chat with the note: "${serviceTitle}"`
         : `Надішліть ваше фото прямо в чат з ботом і вкажіть послугу: «${serviceTitle}».`;
@@ -1458,15 +1607,16 @@
       }
     }
 
-    async function payService(serviceId, serviceTitle, price) {
-      await buyItem(serviceId, price, serviceTitle, "service");
-    }
-
     function openServicePhotoPreview(url, title) {
-      if (!url) return;
+      const safeUrl = sanitizeUrl(url);
+      if (!safeUrl) return;
       const wrap = document.getElementById("previewMediaWrap");
       document.getElementById("previewModalTitle").textContent = title;
-      wrap.innerHTML = `<img src="${url}" alt="${title}" />`;
+      wrap.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = safeUrl;
+      img.alt = title;
+      wrap.appendChild(img);
       document.getElementById("previewBuyBtn").style.display = "none";
       document.getElementById("previewModal").classList.add("open");
     }
@@ -1492,8 +1642,8 @@
       if (!svc) return;
 
       const newPrice = Math.max(1, Number(document.getElementById("sPrice").value || svc.price));
-      const newBefore = document.getElementById("sBeforeUrl").value.trim();
-      const newAfter = document.getElementById("sAfterUrl").value.trim();
+      const newBefore = sanitizeUrl(document.getElementById("sBeforeUrl").value);
+      const newAfter = sanitizeUrl(document.getElementById("sAfterUrl").value);
 
       svc.price = newPrice;
       svc.beforeUrl = newBefore;
@@ -1591,9 +1741,9 @@
           category: activeCategory,
           title: document.getElementById("fTitle").value.trim(),
           price: Number(document.getElementById("fPrice").value || 1),
-          previewUrl: document.getElementById("fPreviewUrl").value.trim(),
-          previewVideoUrl: document.getElementById("fPreviewVideoUrl").value.trim(),
-          vaultMessageLink: document.getElementById("fVaultLink").value.trim(),
+          previewUrl: sanitizeUrl(document.getElementById("fPreviewUrl").value),
+          previewVideoUrl: sanitizeUrl(document.getElementById("fPreviewVideoUrl").value),
+          vaultMessageLink: sanitizeUrl(document.getElementById("fVaultLink").value),
           vaultFileId: document.getElementById("fVaultFileId").value.trim(),
         });
         closeItemModal();
@@ -1618,24 +1768,45 @@
       const dict = I18N[currentLang];
       const wrap = document.getElementById("previewMediaWrap");
       document.getElementById("previewModalTitle").textContent = item.title || dict.view;
+      wrap.innerHTML = "";
 
-      if (item.previewVideoUrl) {
-        wrap.innerHTML = `<video src="${item.previewVideoUrl}" ${item.previewUrl ? `poster="${item.previewUrl}"` : ""} controls autoplay loop playsinline></video>`;
-      } else if (item.previewUrl) {
-        wrap.innerHTML = `<img src="${item.previewUrl}" alt="${item.title}" />`;
+      const videoUrl = sanitizeUrl(item.previewVideoUrl);
+      const imgUrl = sanitizeUrl(item.previewUrl);
+
+      if (videoUrl) {
+        const vid = document.createElement("video");
+        vid.src = videoUrl;
+        if (imgUrl) vid.poster = imgUrl;
+        vid.controls = true;
+        vid.autoplay = true;
+        vid.loop = true;
+        vid.playsInline = true;
+        wrap.appendChild(vid);
+      } else if (imgUrl) {
+        const img = document.createElement("img");
+        img.src = imgUrl;
+        img.alt = item.title || "";
+        wrap.appendChild(img);
       } else {
-        wrap.innerHTML = `<span style="color:#8b9bb4; font-size:13px;">${dict.preview}</span>`;
+        const ph = document.createElement("span");
+        ph.style.cssText = "color:#8b9bb4; font-size:13px;";
+        ph.textContent = dict.preview;
+        wrap.appendChild(ph);
       }
 
       const buyBtn = document.getElementById("previewBuyBtn");
       const eff = getEffectivePrice(item.price || 1);
       buyBtn.style.display = "inline-block";
-      buyBtn.innerHTML = eff.usedBonus > 0
-        ? `${dict.buy} (${eff.starsToPay} ${starSvg()} + ${eff.usedBonus} бонус)`
-        : `${dict.buy} (${eff.fullPrice} ${starSvg()})`;
+      buyBtn.innerHTML = "";
+      buyBtn.append(document.createTextNode(`${dict.buy} (${eff.starsToPay} `), createStarEl());
+      if (eff.usedBonus > 0) {
+        buyBtn.appendChild(document.createTextNode(` + ${eff.usedBonus} бонус`));
+      }
+      buyBtn.appendChild(document.createTextNode(")"));
+
       buyBtn.onclick = () => {
         closePreviewModal();
-        buyItem(item.id, eff.fullPrice);
+        buyItem(item.id, eff.fullPrice, item.title, "wallpaper");
       };
 
       document.getElementById("previewModal").classList.add("open");
@@ -1701,12 +1872,16 @@
       }
     }
 
-    function setLang(lang, el) {
+    function setLang(lang) {
       currentLang = lang === "en" ? "en" : "uk";
-      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
-      if (el) el.classList.add("active");
-      pagesConfig = JSON.parse(JSON.stringify(I18N[currentLang].pages));
-      if (window.BRIGHTPHONE_SESSION?.catalog) normalizeCatalog(window.BRIGHTPHONE_SESSION.catalog);
+      document.querySelectorAll(".lang-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.lang === currentLang);
+      });
+      if (!hasCatalogFromServer) {
+        pagesConfig = JSON.parse(JSON.stringify(I18N[currentLang].pages));
+      } else if (window.BRIGHTPHONE_SESSION?.catalog) {
+        normalizeCatalog(window.BRIGHTPHONE_SESSION.catalog);
+      }
       applyStaticI18n();
       switchPage(activePage);
     }
@@ -1729,8 +1904,9 @@
         if (!res.ok || !data.success) throw new Error(data.error || "Init failed");
 
         window.BRIGHTPHONE_SESSION = data;
+        setSyncStatus("ok");
         setAdminUI(data.role === "admin");
-        document.getElementById("uniqueUsersCount").textContent = Number(data.stats?.totalUsers ?? 0);
+        document.getElementById("uniqueUsersCount").textContent = String(Number(data.stats?.totalUsers ?? 0));
 
         if (data.referral) {
           referralState.balance = Number(data.referral.balance || 0);
@@ -1745,8 +1921,40 @@
         renderCards();
       } catch (err) {
         console.error("BrightPhone init error:", err);
+        setSyncStatus("warn", I18N[currentLang].offline_hint);
       }
     }
+
+    // Прив'язка статичних подій
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => setLang(btn.dataset.lang));
+    });
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchPage(btn.dataset.page));
+    });
+    document.getElementById("refUseToggle").addEventListener("click", toggleUseBonus);
+    document.getElementById("refInfoBtn").addEventListener("click", () => document.getElementById("refInfoModal").classList.add("open"));
+    document.getElementById("refInfoCloseBtn").addEventListener("click", () => document.getElementById("refInfoModal").classList.remove("open"));
+    document.getElementById("refInfoModal").addEventListener("click", e => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.remove("open");
+    });
+    document.getElementById("refCopyBtn").addEventListener("click", copyRefLink);
+    document.getElementById("addCatBtn").addEventListener("click", openAddCategoryModal);
+    document.getElementById("addCardBtn").addEventListener("click", openAddItemModal);
+    document.getElementById("itemCancelBtn").addEventListener("click", closeItemModal);
+    document.getElementById("itemSaveBtn").addEventListener("click", saveItemModal);
+    document.getElementById("serviceCancelBtn").addEventListener("click", closeServiceModal);
+    document.getElementById("serviceSaveBtn").addEventListener("click", saveServiceModal);
+    document.getElementById("previewCloseBtn").addEventListener("click", closePreviewModal);
+    document.getElementById("previewModal").addEventListener("click", e => {
+      if (e.target === e.currentTarget) closePreviewModal();
+    });
+    document.getElementById("returnSiteLink").addEventListener("click", e => {
+      if (tg?.openLink) {
+        e.preventDefault();
+        tg.openLink(MAIN_SITE_URL);
+      }
+    });
 
     initBrightPhoneApp();
   </script>
