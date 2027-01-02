@@ -20,7 +20,8 @@ const db = admin.apps.length ? admin.database() : null;
 
 const SERVICE_TITLES = {
   svc_colorize: "Створення кольору",
-  svc_photo_wallpaper: "Шпалера на телефон за вашим фото",
+  svc_photo_wallpaper: "Шпалери на телефон: міні копія мене",
+  svc_photobooth_collage: "Шпалери на телефон: Колаж фотокабінки",
 };
 
 function round2(val) {
@@ -250,12 +251,16 @@ export default async function handler(req, res) {
         };
 
         if (db) {
-          await db.ref().update({
+          const updates = {
             [`orders/${orderId}`]: orderRecord,
             [`user_orders/${userId}/${orderId}`]: orderRecord,
             "stats/ordersTotal": admin.database.ServerValue.increment(1),
             [`users/${userId}/purchasesTotal`]: admin.database.ServerValue.increment(1),
-          });
+          };
+          if (itemId !== "unknown") {
+            updates[`catalog/services/${itemId}/purchasesTotal`] = admin.database.ServerValue.increment(1);
+          }
+          await db.ref().update(updates);
         }
 
         await tgApi("sendMessage", {
