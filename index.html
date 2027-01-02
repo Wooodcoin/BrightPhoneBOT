@@ -477,6 +477,7 @@
       color: var(--text-muted);
       text-align: center;
       padding: 8px;
+      white-space: pre-line;
     }
 
     .service-actions {
@@ -519,6 +520,20 @@
       color: #04131a;
       font-weight: 900;
       box-shadow: 0 3px 0 #007785, 0 0 12px rgba(0, 242, 254, 0.3);
+    }
+
+    .service-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .service-stats strong {
+      color: var(--mint);
+      font-weight: 800;
     }
 
     .card {
@@ -1090,16 +1105,29 @@
         desc_uk: "Відновлення чіткості та природне розфарбування чорно-білих або старих фотографій.",
         desc_en: "Sharpness restoration and natural colorization of black & white or old photos.",
         price: 3,
+        purchasesTotal: 0,
         beforeUrl: "",
         afterUrl: ""
       },
       {
         id: "svc_photo_wallpaper",
-        title_uk: "Шпалера на телефон за вашим фото",
-        title_en: "Custom Phone Wallpaper from Your Photo",
+        title_uk: "Шпалери на телефон: міні копія мене",
+        title_en: "Mini Me Phone Wallpaper",
         desc_uk: "Художня обробка вашого кадру у формат 9:16 зі стилізацією, декором та текстом під екран.",
         desc_en: "Artistic 9:16 styling of your photo with custom decor and text for your lockscreen.",
+        price: 3,
+        purchasesTotal: 0,
+        beforeUrl: "",
+        afterUrl: ""
+      },
+      {
+        id: "svc_photobooth_collage",
+        title_uk: "Шпалери на телефон: Колаж фотокабінки",
+        title_en: "Photo Booth Collage Wallpaper",
+        desc_uk: "Стильний колаж у форматі фотокабінки 9:16 з ваших фото для екрану блокування.",
+        desc_en: "Retro 9:16 photo booth strip collage made from your photos for your lockscreen.",
         price: 5,
+        purchasesTotal: 0,
         beforeUrl: "",
         afterUrl: ""
       }
@@ -1241,6 +1269,7 @@
           const local = customServices.find(s => s.id === id);
           if (local && svcDb) {
             if (svcDb.price) local.price = Number(svcDb.price);
+            if (svcDb.purchasesTotal !== undefined) local.purchasesTotal = Number(svcDb.purchasesTotal || 0);
             if (svcDb.beforeUrl !== undefined) local.beforeUrl = sanitizeUrl(svcDb.beforeUrl);
             if (svcDb.afterUrl !== undefined) local.afterUrl = sanitizeUrl(svcDb.afterUrl);
           }
@@ -1348,6 +1377,7 @@
         const title = currentLang === "en" ? svc.title_en : svc.title_uk;
         const desc = currentLang === "en" ? svc.desc_en : svc.desc_uk;
         const price = Math.max(1, Number(svc.price || 1));
+        const salesCount = Number(svc.purchasesTotal || 0);
 
         const card = document.createElement("section");
         card.className = "service-card";
@@ -1435,7 +1465,16 @@
         payBtn.addEventListener("click", () => buyItem(svc.id, price, title, "service"));
 
         actions.append(devBtn, photoBtn, payBtn);
-        card.append(head, baGrid, actions);
+
+        const stats = document.createElement("div");
+        stats.className = "service-stats";
+        const sLabel = document.createElement("span");
+        sLabel.textContent = dict.purchases;
+        const sVal = document.createElement("strong");
+        sVal.textContent = String(salesCount);
+        stats.append(sLabel, sVal);
+
+        card.append(head, baGrid, actions, stats);
         grid.appendChild(card);
       });
     }
@@ -1925,7 +1964,6 @@
       }
     }
 
-    // Прив'язка статичних подій
     document.querySelectorAll(".lang-btn").forEach(btn => {
       btn.addEventListener("click", () => setLang(btn.dataset.lang));
     });
