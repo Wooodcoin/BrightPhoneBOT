@@ -38,6 +38,27 @@ function extractMedia(msg) {
   return null;
 }
 
+async function claimPaymentCharge({ chargeId, userId, orderId, itemId, amountXtr }) {
+  if (!db || !chargeId) return true;
+  const ref = db.ref(`payments_processed/${chargeId}`);
+  let claimed = false;
+
+  await ref.transaction((current) => {
+    if (current) return current;
+    claimed = true;
+    return {
+      chargeId,
+      userId: String(userId),
+      orderId,
+      itemId,
+      amountXtr: Number(amountXtr || 0),
+      processedAt: Date.now(),
+    };
+  });
+
+  return claimed;
+}
+
 async function awardReferralBonus({ buyerId, buyerUsername, amountXtr, itemId, orderId, chargeId, isService, tgApi }) {
   if (!db) return null;
   const paidAmount = Number(amountXtr || 0);
@@ -59,16 +80,18 @@ async function awardReferralBonus({ buyerId, buyerUsername, amountXtr, itemId, o
     return newBalance;
   });
 
-  await db.ref(`referrals_balance/${referrerId}`).set(newBalance);
-  await db.ref(`referral_earnings/${referrerId}/${chargeId || orderId}`).set({
-    fromUserId: String(buyerId),
-    fromUsername: buyerUsername,
-    itemId,
-    orderId,
-    isService: Boolean(isService),
-    paidStars: paidAmount,
-    reward,
-    createdAt: Date.now(),
+  await db.ref().update({
+    [`referrals_balance/${referrerId}`]: newBalance,
+    [`referral_earnings/${referrerId}/${chargeId || orderId}`]: {
+      fromUserId: String(buyerId),
+      fromUsername: buyerUsername,
+      itemId,
+      orderId,
+      isService: Boolean(isService),
+      paidStars: paidAmount,
+      reward,
+      createdAt: Date.now(),
+    },
   });
 
   await tgApi("sendMessage", {
@@ -81,45 +104,55 @@ async function awardReferralBonus({ buyerId, buyerUsername, amountXtr, itemId, o
   return { referrerId: String(referrerId), reward, newBalance };
 }
 
-async function consumeBonusHold({ userId, orderId, fallbackUsedBonus }) {
+async function finalizeBonusHold({ userId, orderId, fallbackUsedBonus }) {
   if (!db) {
     return { usedBonus: Math.max(0, Math.trunc(Number(fallbackUsedBonus || 0))), remainingBonus: null };
   }
 
   let usedBonus = 0;
+  let wasReserved = false;
+
   if (orderId) {
     const holdRef = db.ref(`bonus_holds/${orderId}`);
-    const holdSnap = await holdRef.once("value");
-    const hold = holdSnap.val();
-    if (hold && String(hold.userId) === String(userId) && hold.status === "reserved") {
-      usedBonus = Math.max(0, Math.trunc(Number(hold.usedBonus || 0)));
-      await holdRef.update({ status: "consumed", consumedAt: Date.now() });
+    await holdRef.transaction((hold) => {
+      if (!hold) return hold;
+      if (String(hold.userId) === String(userId) && hold.status === "reserved") {
+        usedBonus = Math.max(0, Math.trunc(Number(hold.usedBonus || 0)));
+        wasReserved = true;
+        return {
+          ...hold,
+          status: "consumed",
+          consumedAt: Date.now(),
+        };
+      }
+      if (String(hold.userId) === String(userId) && hold.status === "consumed") {
+        usedBonus = Math.max(0, Math.trunc(Number(hold.usedBonus || 0)));
+      }
+      return hold;
+    });
+  }
+
+  // Fallback лише для старих інвойсів без резерву в bonus_holds
+  if (!wasReserved && !usedBonus && fallbackUsedBonus) {
+    const desired = Math.max(0, Math.trunc(Number(fallbackUsedBonus || 0)));
+    if (desired > 0) {
+      const bonusRef = db.ref(`users/${userId}/refBonus`);
+      let actualDeducted = 0;
+      let remaining = 0;
+      await bonusRef.transaction((current) => {
+        const cur = round2(current || 0);
+        actualDeducted = Math.min(desired, Math.floor(cur));
+        remaining = round2(Math.max(0, cur - actualDeducted));
+        return remaining;
+      });
+      await db.ref(`referrals_balance/${userId}`).set(remaining);
+      usedBonus = actualDeducted;
     }
   }
 
-  if (!usedBonus && fallbackUsedBonus) {
-    usedBonus = Math.max(0, Math.trunc(Number(fallbackUsedBonus || 0)));
-  }
-
-  if (usedBonus <= 0) {
-    const curSnap = await db.ref(`users/${userId}/refBonus`).once("value");
-    return { usedBonus: 0, remainingBonus: round2(curSnap.val() || 0) };
-  }
-
-  const bonusRef = db.ref(`users/${userId}/refBonus`);
-  let remainingBonus = 0;
-  let actualDeducted = 0;
-
-  await bonusRef.transaction((current) => {
-    const cur = round2(current || 0);
-    actualDeducted = Math.min(usedBonus, Math.floor(cur));
-    remainingBonus = round2(Math.max(0, cur - actualDeducted));
-    return remainingBonus;
-  });
-
-  await db.ref(`referrals_balance/${userId}`).set(remainingBonus);
-
-  return { usedBonus: actualDeducted, remainingBonus };
+  const curSnap = await db.ref(`users/${userId}/refBonus`).once("value");
+  const remainingBonus = round2(curSnap.val() || 0);
+  return { usedBonus, remainingBonus };
 }
 
 export default async function handler(req, res) {
@@ -157,12 +190,13 @@ export default async function handler(req, res) {
 
     const msg = update.message;
 
-    // 2. Успішна оплата Stars -> запис у RTDB + рефералка + видача оригіналу або запуск замовлення
-    if (msg?.successful_payment) {
+    // 2. Успішна оплата Stars -> ідемпотентність + рефералка + видача або запуск замовлення
+    if (msg?.successful_payment && msg.from?.id && msg.chat?.id) {
       const payment = msg.successful_payment;
       const userId = msg.from.id;
       const username = msg.from.username ? `@${msg.from.username}` : "без нікнейму";
       const chatId = msg.chat.id;
+      const chargeId = payment.telegram_payment_charge_id;
 
       let payloadData = {};
       try {
@@ -176,6 +210,18 @@ export default async function handler(req, res) {
       const isService =
         payloadData.kind === "service" || String(itemId).startsWith("svc_");
 
+      const claimed = await claimPaymentCharge({
+        chargeId,
+        userId,
+        orderId,
+        itemId,
+        amountXtr: payment.total_amount,
+      });
+
+      if (!claimed) {
+        return res.status(200).json({ ok: true, duplicate: true });
+      }
+
       // Нарахування 5% рефереру з будь-якої оплати (включно з послугами)
       await awardReferralBonus({
         buyerId: userId,
@@ -183,7 +229,7 @@ export default async function handler(req, res) {
         amountXtr: payment.total_amount,
         itemId,
         orderId,
-        chargeId: payment.telegram_payment_charge_id,
+        chargeId,
         isService,
         tgApi,
       });
@@ -198,15 +244,18 @@ export default async function handler(req, res) {
           serviceTitle,
           amountXtr: payment.total_amount,
           usedBonus: 0,
-          chargeId: payment.telegram_payment_charge_id,
+          chargeId,
           status: "paid_awaiting_photo",
           paidAt: Date.now(),
         };
 
         if (db) {
-          await db.ref(`orders/${orderId}`).set(orderRecord);
-          await db.ref(`user_orders/${userId}/${orderId}`).set(orderRecord);
-          await db.ref("stats/ordersTotal").transaction((v) => (Number(v) || 0) + 1);
+          await db.ref().update({
+            [`orders/${orderId}`]: orderRecord,
+            [`user_orders/${userId}/${orderId}`]: orderRecord,
+            "stats/ordersTotal": admin.database.ServerValue.increment(1),
+            [`users/${userId}/purchasesTotal`]: admin.database.ServerValue.increment(1),
+          });
         }
 
         await tgApi("sendMessage", {
@@ -226,7 +275,7 @@ export default async function handler(req, res) {
             `Замовлення: <code>${orderId}</code>\n` +
             `Клієнт: ${username} (<code>${userId}</code>)\n` +
             `Сума: ${payment.total_amount} ⭐ (бонус не застосовується)\n` +
-            `Charge: <code>${payment.telegram_payment_charge_id}</code>\n\n` +
+            `Charge: <code>${chargeId}</code>\n\n` +
             `Відправка результату: надішли фото/файл з підписом <code>/send ${userId} Готово!</code>`,
           parse_mode: "HTML",
         });
@@ -234,8 +283,8 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: true });
       }
 
-      // Списання зарезервованого реферального бонусу для шпалер
-      const { usedBonus, remainingBonus } = await consumeBonusHold({
+      // Фіксуємо списання зарезервованого реферального бонусу для шпалер
+      const { usedBonus, remainingBonus } = await finalizeBonusHold({
         userId,
         orderId,
         fallbackUsedBonus: payloadData.usedBonus,
@@ -258,18 +307,20 @@ export default async function handler(req, res) {
         title: item?.title || "",
         amountXtr: payment.total_amount,
         usedBonus,
-        chargeId: payment.telegram_payment_charge_id,
+        chargeId,
         paidAt: Date.now(),
       };
 
       if (db) {
-        await db.ref(`purchases/${userId}/${orderId}`).set(purchaseRecord);
-        await db.ref("stats/purchasesTotal").transaction((v) => (Number(v) || 0) + 1);
+        const updates = {
+          [`purchases/${userId}/${orderId}`]: purchaseRecord,
+          "stats/purchasesTotal": admin.database.ServerValue.increment(1),
+          [`users/${userId}/purchasesTotal`]: admin.database.ServerValue.increment(1),
+        };
         if (itemId !== "unknown") {
-          await db
-            .ref(`catalog/items/${itemId}/purchasesTotal`)
-            .transaction((v) => (Number(v) || 0) + 1);
+          updates[`catalog/items/${itemId}/purchasesTotal`] = admin.database.ServerValue.increment(1);
         }
+        await db.ref().update(updates);
       } else {
         await fetch(`${DATABASE_URL}/purchases/${userId}/${orderId}.json`, {
           method: "PUT",
@@ -338,12 +389,12 @@ export default async function handler(req, res) {
           chat_id: chatId,
           text:
             "⚠️ Оплату зараховано, але файл ще не прив'язаний до картки. Напиши в підтримку та вкажи ID транзакції: " +
-            payment.telegram_payment_charge_id,
+            chargeId,
         });
 
         await tgApi("sendMessage", {
           chat_id: ADMIN_ID,
-          text: `🚨 Не видано файл після оплати!\nUser: ${userId}\nItem: ${itemId}\nCharge: ${payment.telegram_payment_charge_id}`,
+          text: `🚨 Не видано файл після оплати!\nUser: ${userId}\nItem: ${itemId}\nCharge: ${chargeId}`,
         });
       }
 
@@ -387,16 +438,17 @@ export default async function handler(req, res) {
               sentAt: Date.now(),
             });
 
-            const ordersSnap = await db
-              .ref(`user_orders/${targetUserId}`)
-              .orderByChild("paidAt")
-              .limitToLast(1)
-              .once("value");
+            const ordersSnap = await db.ref(`user_orders/${targetUserId}`).once("value");
             const ordersVal = ordersSnap.val() || {};
-            const lastOrderId = Object.keys(ordersVal)[0];
-            if (lastOrderId) {
-              await db.ref(`orders/${lastOrderId}/status`).set("delivered");
-              await db.ref(`user_orders/${targetUserId}/${lastOrderId}/status`).set("delivered");
+            const pendingOrder = Object.values(ordersVal)
+              .filter((o) => o && o.status === "paid_awaiting_photo")
+              .sort((a, b) => Number(b.paidAt || 0) - Number(a.paidAt || 0))[0];
+
+            if (pendingOrder?.orderId) {
+              await db.ref().update({
+                [`orders/${pendingOrder.orderId}/status`]: "delivered",
+                [`user_orders/${targetUserId}/${pendingOrder.orderId}/status`]: "delivered",
+              });
             }
           }
 
